@@ -3,6 +3,7 @@
 !/.gitignore
 !/README.md
 !/index.html
+!/vite.config.js
 !/package.json
 !/package-lock.json
 !/public

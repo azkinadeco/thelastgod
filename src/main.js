@@ -4,7 +4,7 @@ import { Padang, NAMA, K_MAKAM } from './padang.js';
 import { baca, intip, pelan, laju as jamLaju } from './tempo.js';
 import * as THREE from 'three';
 import { pasang, ringankan, satukan, rinci } from './rinci.js';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { buildSky, followSun, SUN_SKY, SUN_XZ, time, rift } from './atmosphere.js';
 import { buildTerrain, dataTexture, noiseTexture, height } from './terrain.js';
 import { buildGrass } from './grass.js';
@@ -67,7 +67,7 @@ addEventListener('resize', resize);
 
 // ---------- muat ----------
 let done = 0; const total = 74, load = { tick: (x) => { done++; $('#bar i').style.width = Math.min(100, done / total * 100) + '%'; return x; } };
-const TL = new THREE.TextureLoader(), GL = new GLTFLoader();
+const TL = new THREE.TextureLoader(), GL = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 pasang(qs.has('utuh') ? 0 : { low: 1.1, medium: .7 }[level] || 0); { const muat = GL.loadAsync.bind(GL); GL.loadAsync = async (u) => { const g = await muat(u); satukan(g.scene); await ringankan(g.scene); return g; }; } // model otomatis lebih ringan bila jauh (rinci.js)
 const tx = (n, srgb, rep = true) => TL.loadAsync(`assets/tex/${n}`).then((t) => { if (srgb) t.colorSpace = THREE.SRGBColorSpace; if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = q.aniso; return load.tick(t); });
 const gl = (n) => GL.loadAsync(`assets/models/${n}.glb`).then(load.tick);
