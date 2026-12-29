@@ -9,8 +9,9 @@ export function dressDioz(gltf, tex) {
     d_body: skin(new THREE.MeshStandardMaterial({ map: tex.body, normalMap: tex.bodyN, roughness: .82, envMapIntensity: .9 }), 'smoothstep(.10,.22,diffuseColor.r-diffuseColor.b)'),
     d_head: skin(new THREE.MeshPhysicalMaterial({ map: tex.head, normalMap: tex.headN, normalScale: new THREE.Vector2(.55, .55), roughness: .56, specularIntensity: .55, envMapIntensity: .95 }), 'smoothstep(.05,.2,diffuseColor.r)'),
     d_eye: new THREE.MeshPhysicalMaterial({ map: tex.head, roughness: .16, clearcoat: 1, clearcoatRoughness: .04, envMapIntensity: 1.2 }),
-    d_hair: hairMat(tex.hair, { root: 0x08080c, tip: 0x0c0b11, shine: .10, rough: .58 }, U),
+    d_hair: hairMat(tex.hair, { root: 0x0a0a0f, tip: 0x0f0f17, shine: .12, rough: .46 }, U),
   };
+  mats.d_hair.envMapIntensity = .42; mats.d_hair.specularIntensity = .32;
   mats.d_eye.onBeforeCompile = (s) => { Object.assign(s.uniforms, U); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uBlink;').replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed.z-=uBlink*.006;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uFight,uTime,uApi; uniform vec2 uLook;').replace('#include <map_fragment>', `vec2 ec=vec2(.26375,.93125), eu=ec+(vMapUv-uLook*.0055-ec)*.86; diffuseColor*=texture2D(map,eu); /* iris sedikit lebih besar */
       vec2 ep=(eu-ec)*2048./34.; float er=length(ep); diffuseColor.rgb*=mix(vec3(1.),vec3(.66,.60,.58),step(1.15,er))*1.05;

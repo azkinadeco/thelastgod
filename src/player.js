@@ -8,12 +8,12 @@ import { dressDioz } from './dioz.js';
 import { Trail } from './fx.js';
 import { Motion, Feet, Gaze, Twist, Flow, restOf, tilt, damp, wrap, MOVES } from './motion.js';
 
-export const SWORD = .85; // skala Nihil
+export const SWORD = .85; // skala Void Sword
 const V = () => new THREE.Vector3(), M = MOVES.dioz, X = V(), Y = V();
 // c klip, s kecepatan, r jarak, arc busur cos, dmg luka, go laju maju, rec klip pemulihan, link detik klip mulai boleh sambung; waktu kena dan jejak dari moves.json
 const mv = (c, o) => ({ c, s: 1, hit: M[c].hit, a: M[c].a - .04, b: M[c].b + .06, end: M[c].dur, ...o });
 const ATK = [mv('Atk1', { s: .86, r: 3.1, arc: -.25, dmg: 16, rec: 'Rec1' }), mv('Atk2', { s: .92, r: 3.1, arc: -.25, dmg: 18, rec: 'Rec2' }), mv('Atk3', { s: 1.12, r: 3.4, arc: .2, dmg: 34, heavy: true, end: 1.12, root: .8 })];
-export const BITE = { c: 'Bite', s: 1, hit: .14, a: 9, b: 9, end: .9, r: 3.2, arc: .35, dmg: 24, heavy: true, bite: true }; // Rahang Nihil: tahan = mulut membesar, lepas = gigit
+export const BITE = { c: 'Bite', s: 1, hit: .14, a: 9, b: 9, end: .9, r: 3.2, arc: .35, dmg: 24, heavy: true, bite: true }; // Rahang Void: tahan = mulut membesar, lepas = gigit
 // Jurus Azazela saat dimainkan (Player.alt = Reaper): pengendali tetap berkas ini, tubuhnya milik aza.js
 const zv = (c, s, hit, end, o) => ({ c, s, hit, a: hit - .12, b: hit + .12, end, aza: true, ...o }), ATKZ = [zv('Reap', 1.55, .467, 1.02, { r: 3.5, arc: -.15, dmg: 19 }), zv('Spin', 1.40, .40, .82, { r: 3.3, arc: -2, dmg: 16 }), zv('Reap', 1.40, .467, 1.15, { r: 3.8, arc: -.3, dmg: 32, heavy: true })], EXEC = zv('Exec', 1.45, .733, 1.40, { r: 4.2, arc: -.1, dmg: 46, heavy: true, exec: true });
 const FACE = { free: { angry: .10 }, armed: { angry: .55 }, atk: { shout: .75, angry: .5 }, dodge: { angry: .8 }, parry: { angry: 1 }, rip: { shout: .9 }, charge: { angry: 1 }, bite: { shout: 1, angry: .6 }, hit: { shock: .5, shout: .55 }, down: { shock: .6, shout: .4 }, dead: { blink: 1, shock: .2 } };
@@ -33,7 +33,7 @@ export class Player {
   // ganti tokoh: yang tidak dimainkan bersembunyi di Celah dan memulihkan diri
   swap(z, force) { if (!force && (!z?.on && !this.alt || !['free', 'atk', 'hit'].includes(this.state) || this.cdSwap > 0 || this.latch)) return false; const h = this.hp; this.hp = this.hpAlt ?? 100; this.hpAlt = h; this.cdSwap = 1.4; this.state = 'free'; this.t = 1; this.atk = null; this.queue = this.combo = 0; this.m.release(.1); if (this.alt) { const A = this.alt; this.alt = null; this.root.visible = true; A.freed(); } else { this.leave(); this.alt = z; this.pos.copy(z.pos); this.face = z.face; this.root.visible = false; z.taken(); } this.inv = .6; this.ev?.('swap'); return true; }
   reset() { if (this.alt) { const A = this.alt; this.alt = null; this.root.visible = true; A.freed(); } this.hpAlt = 100; this.cdSwap = 0; this.hp = 100; this.jejak = 0; this.state = 'free'; this.t = 0; this.combo = 0; this.queue = 0; this.cdDodge = 0; this.inv = 0; this.hits = []; this.lock = null; this.latch = null; this.charge = 0; this.jaw = 0; this.big = 1; this.m.release(.01); this.atk = null; }
-  get armed() { return !!this.nihil?.st.held || !!this.bilah; } // bilah = golok bandit di Bab 2: tanpa Rahang, tanpa Nihil
+  get armed() { return !!this.nihil?.st.held || !!this.bilah; } // bilah = golok bandit di Bab 2: tanpa Rahang, tanpa Void Sword
   get cur() { return this.m.cur; }
   play(n, fade = .16, speed = 1) { if (this.alt) { this.alt.act(n, fade, speed); if (!this.m.act[n]) return null; } return this.m.play(n, fade, speed); }
   leave() { if (this.alt) { this.alt.fade = .85; return; } this.ghost.visible = true; this.ghost.position.copy(this.root.position); this.ghost.quaternion.copy(this.root.quaternion); this.gb.forEach((b, i) => { b.position.copy(this.gs[i].position); b.quaternion.copy(this.gs[i].quaternion); }); this.gm.uniforms.k.value = 1; }
@@ -88,14 +88,14 @@ export class Player {
     if (this.arena) { const dx = p.x - this.arena.x, dz = p.z - this.arena.z, d = Math.hypot(dx, dz); if (d > this.arena.r) { p.x = this.arena.x + dx / d * this.arena.r; p.z = this.arena.z + dz / d * this.arena.r; } } const R = 235, d = Math.hypot(p.x, p.z); if (d > R) { p.x *= R / d; p.z *= R / d; }
     p.y += (height(p.x, p.z) - p.y) * damp(18, dt); this.bob = this.m.phase * Math.PI * 2 * 2; this.pose(dt, true);
   }
-  gaya() { return !this.bilah && !this.alt && (this.state === 'cine' || this.state === 'free' && !this.foes().some((f) => f.active && !f.dead)) ? 'pikul' : 'armed'; } // Nihil dipikul saat tidak ada musuh
+  gaya() { return !this.bilah && !this.alt && (this.state === 'cine' || this.state === 'free' && !this.foes().some((f) => f.active && !f.dead)) ? 'pikul' : 'armed'; } // Void Sword dipikul saat tidak ada musuh
   pose(dt, moved = false) { // tulis ke layar; dipakai juga oleh adegan
     if (!moved) this.m.step(dt, 0, this.armed ? this.gaya() : 'calm'); const v = this.vel, sp = v.length(), B = this.d.bones, free = this.m.loco; this.root.position.copy(this.pos); this.root.rotation.y = this.face; this.tight += ((['atk', 'bite', 'rip', 'parry', 'dodge', 'hit', 'down'].includes(this.state) ? 1 : this.state === 'cine' ? .6 : 0) - this.tight) * damp(14, dt); this.flow.apply(dt, this.tight); this.root.updateMatrixWorld(true);
     // condong ke belokan dan percepatan
     const s = Math.sin(this.face), c = Math.cos(this.face); this.roll += (Math.max(-.20, Math.min(.20, -this.turn * sp * .011)) * free - this.roll) * damp(7, dt); this.lean += (Math.max(-.16, Math.min(.16, (this.acc || 0) * .012)) * free - this.lean) * damp(5, dt); X.set(s, 0, c); Y.set(c, 0, -s); tilt(B.Hips, X, this.roll); tilt(B.Hips, Y, this.lean * .5); tilt(B.Spine1, Y, this.lean * .7);
     // tatapan: musuh terkunci, atau arah kamera
     let tg = null; if (this.lookAt) tg = this.lookAt; else if (['free', 'parry', 'charge', 'bite'].includes(this.state)) { if (this.armed && this.lock && !this.lock.dead) tg = this.look.set(this.lock.pos.x, this.lock.pos.y + (this.lock.eye || 1.3), this.lock.pos.z); else { const y = this.yaw, a = wrap(y + Math.PI - this.face); if (Math.abs(a) < 1.5) tg = this.look.set(this.pos.x - Math.sin(y) * 9, this.pos.y + 1.5 + Math.sin(this.pitch) * 5, this.pos.z - Math.cos(y) * 9); } } this.gaze.apply(dt, this.face, tg, this.lookAt ? 1 : .85);
-    if (this.state !== 'dead' && this.state !== 'down') this.feet.apply(dt, this.pos.y, 1); this.tw.apply(); if (this.d.baju === 'jubah') { this.root.updateMatrixWorld(true); for (const c of this.d.ekor) c.update(dt); }
+    if (this.state !== 'dead' && this.state !== 'down') this.feet.apply(dt, this.pos.y, 1); this.tw.apply(); if (this.d.baju === 'jubah') { this.root.updateMatrixWorld(true); this.d.kibar(dt, v.x, v.y, this.face, ['atk', 'dodge', 'rip', 'bite'].includes(this.state) ? .8 : 0, this.pos.y); }
     (this.api ||= new MataApi(this)).update(dt); const U = this.d.U; U.uFight.value += ((this.fight) - U.uFight.value) * damp(3, dt); U.uSway.value.lerp(this._a.set(-(v.x * c - v.y * s) * .16 - this.turn * .05, sp * .06, -(v.x * s + v.y * c) * .2), damp(6, dt)); this.sac -= dt; if (this.sac < 0) { this.sac = .5 + Math.random() * 2; this.ex = (Math.random() - .5) * 1.1; this.ey = (Math.random() - .5) * .5; } U.uLook.value.x += ((this.ex || 0) - U.uLook.value.x) * damp(26, dt); U.uLook.value.y += ((this.ey || 0) - U.uLook.value.y) * damp(26, dt);
     const F = this.d.face; F.set(this.mood || (this.state === 'atk' && this.done && this.t > .5 ? FACE.armed : FACE[this.state === 'free' && this.armed ? 'armed' : this.state]) || FACE.free); F.update(dt);
     if (this.armed && !this.bilah) { const c = this.charge, T = performance.now() * .001, ch = this.state === 'charge', bt = this.state === 'bite'; const jo = ch ? .18 + .82 * c + .04 * Math.sin(T * 22) * c : bt ? (this.done ? (this.latch ? .30 + .10 * Math.sin(T * 17) : 0) : .45 + .55 * c) : 0, bg = ch || bt ? 1 + 1.05 * c : 1; this.jaw += (jo - this.jaw) * damp(bt && this.done ? 38 : 14, dt); this.big += (bg - this.big) * damp(ch ? 10 : 6, dt); this.nihil.jaw(Math.max(0, this.jaw), this.big); if (ch) this.cam.shake = Math.max(this.cam.shake, c * .10); }

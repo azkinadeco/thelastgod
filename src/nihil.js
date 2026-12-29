@@ -1,4 +1,4 @@
-// Nihil: menancap di padang, bangun saat disentuh.
+// Void Sword: menancap di padang, bangun saat disentuh.
 import * as THREE from 'three';
 import { time, rift } from './atmosphere.js';
 import { height } from './terrain.js';
@@ -6,7 +6,7 @@ import { colliders } from './props.js';
 import { intip, pelan } from './tempo.js';
 
 export const NIHIL_POS = new THREE.Vector3(20.5, 0, -8.5);
-const TALK = [[1.2, 'Nihil: Akhirnya. Cahaya ungu itu buatan ibumu. Ia menaruhku di sini untukmu.'], [4.8, 'Dioz: Pedangnya bisa bicara. Dan kau kenal ibuku?'], [8.4, 'Nihil: Aku menjaga darahnya. Namaku Nihil, dan makananku dewa. Dewa yang mengejarmu sejak umur lima tahun.'], [12.4, 'Dioz: Aku cuma mau pulang. Ke duniaku yang dulu.'], [15.6, 'Nihil: Jalan pulang cuma ada satu, di takhta mereka. Dua belas dewa menjaganya.'], [19.6, 'Nihil: Cabut aku. Aku dapat makan, kau dapat jalan pulang. Kau bisa berhenti lari.']];
+const TALK = [[1.2, 'Void Sword: Akhirnya. Cahaya ungu itu buatan ibumu. Ia menaruhku di sini untukmu.'], [4.8, 'Dioz: Pedangnya bisa bicara. Dan kau kenal ibuku?'], [8.4, 'Void Sword: Aku menjaga darahnya. Namaku Void Sword, dan makananku dewa. Dewa yang mengejarmu sejak umur lima tahun.'], [12.4, 'Dioz: Aku cuma mau pulang. Ke duniaku yang dulu.'], [15.6, 'Void Sword: Jalan pulang cuma ada satu, di takhta mereka. Dua belas dewa menjaganya.'], [19.6, 'Void Sword: Cabut aku. Aku dapat makan, kau dapat jalan pulang. Kau bisa berhenti lari.']];
 export const TALK_END = 22.4, GRIP = .62, SCALE = .85, GY = .055; // GRIP = jarak pusat genggaman ke pangkal bilah
 
 // Rahang: punggung pedang (w=1) dan bilah bawah (w=-1) berputar pada engsel di pangkal; gusi (w=2) melar di antaranya
@@ -41,9 +41,11 @@ export function buildNihil(scene, gltf, noiseTex) {
   sw.scale.setScalar(SCALE); { const r = -Math.PI / 2 - .025, x = -GRIP * SCALE, y = GY * SCALE; sw.rotation.set(0, 0, r); sw.position.set(-(x * Math.cos(r) - y * Math.sin(r)), 1.22 - (x * Math.sin(r) + y * Math.cos(r)), 0); } // pusat genggaman tepat di atas titik nol, setinggi 1,22 m
   g.rotation.y = -.75; scene.add(g); const rest = { p: sw.position.clone(), q: sw.quaternion.clone() }, col = colliders.length; colliders.push({ x: NIHIL_POS.x, z: NIHIL_POS.z, r: .45 });
   const light = new THREE.PointLight(0x8a4dff, 0, 11, 1.8); light.position.set(0, 1.5, .8); g.add(light);
+  // Jumlah lampu harus tetap: kalau berubah di tengah permainan, semua shader disusun ulang dan layar membeku. Lampu asli disembunyikan, kembarannya di adegan selalu terhitung.
+  const kembar = new THREE.PointLight(0x8a4dff, 0, 11, 1.8); light.layers.disableAll(); scene.add(kembar);
   const st = { on: false, t: 0, done: false, held: false };
   return {
-    st, group: g, near: (p) => Math.hypot(p.x - NIHIL_POS.x, p.z - NIHIL_POS.z),
+    st, group: g, ikut() { let v = true; for (let o = light; o; o = o.parent) v = v && o.visible; kembar.intensity = v ? light.intensity : 0; light.getWorldPosition(kembar.position); }, near: (p) => Math.hypot(p.x - NIHIL_POS.x, p.z - NIHIL_POS.z),
     wake() { if (st.on) return false; st.on = true; st.t = 0; return true; },
     hold(bone, rev = false) { st.held = true; bone.add(sw); sw.rotation.order = 'YXZ'; const o = GY * SCALE; if (rev) { sw.position.set(0, -GRIP * SCALE, o); sw.rotation.set(0, Math.PI / 2, -Math.PI / 2); } else { sw.position.set(0, GRIP * SCALE, o); sw.rotation.set(0, -Math.PI / 2, Math.PI / 2); } // rev: bilah masih ke bawah saat dicabut; mata tajam searah buku jari
       const c = colliders[col]; if (c) c.r = 0; bone.add(light); light.position.set(0, 1.1, .3); light.distance = 6; },

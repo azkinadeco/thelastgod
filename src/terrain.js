@@ -26,7 +26,7 @@ export const KARAM = { x: 103, z: 80, y: 2.4 }, LAUT = typeof location !== 'unde
 export const PUNCAK = { x: 45, z: 35, y: 40 }, MESA = typeof location !== 'undefined' && new URLSearchParams(location.search).get('bab')?.match(/^[45]$/), MENARA = MESA?.[0] === '5'; // mesa naga Bab 4, aula menara Bab 5
 let lantai = null; export const setLantai = (f) => { lantai = f; }; // lantai buatan (dermaga) di atas tanah
 export const MEDAN = { x: 30, z: -40, y: 1.4 }, PERANG = typeof location !== 'undefined' && new URLSearchParams(location.search).get('bab') === '7'; // medan perang Bab 7
-export const PADANG = typeof location !== 'undefined' && !new URLSearchParams(location.search).get('bab'), SITUS = { kolam: { x: 28, z: -56 }, sarang: { x: -14, z: -78 }, kubur: { x: -70, z: -20 } }; // tempat singgah bab Nihil, lihat padang.js
+export const PADANG = typeof location !== 'undefined' && !new URLSearchParams(location.search).get('bab'), SITUS = { kolam: { x: 28, z: -56 }, sarang: { x: -14, z: -78 }, kubur: { x: -70, z: -20 } }; // tempat singgah bab Void Sword, lihat padang.js
 export const atHome = (x, z, r = 21) => PADANG && (Math.hypot(x - 28, z + 56) < 15 || Math.hypot(x + 14, z + 78) < 16 || Math.hypot(x + 70, z + 20) < 19) || Math.hypot(x - HOME.x, z - HOME.z) < r || KEMAH && Math.hypot(x - CAMP.x, z - CAMP.z) < r + 1 || MESA && Math.hypot(x - PUNCAK.x, z - PUNCAK.z) < 52 || PERANG && Math.hypot(x - MEDAN.x, z - MEDAN.z) < 30 || LAUT && ((x - KARAM.x) * SUN_XZ.x + (z - KARAM.z) * SUN_XZ.y > 6 || Math.hypot(x - KARAM.x, z - KARAM.z) < 33);
 function rawHeight(x, z) {
   const across = Math.abs(x * SUN_XZ.y - z * SUN_XZ.x), along = x * SUN_XZ.x + z * SUN_XZ.y;
