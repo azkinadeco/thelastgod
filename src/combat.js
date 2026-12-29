@@ -45,21 +45,23 @@ const KIND = {
   dewa: { hp: 1300, rad: .7, sp: 2.4, run: 5.4, h: 1.95, near: 3.6, scale: 1.36, boss: 'Ra, Dewi Matahari', anak: 'takada', air: true, burst: [4.6, 2.6, .6], blade: [4.4, 2.3, .5], len: 1.7, atk: [
     { id: 'thrust', c: 'Thrust', s: .8, r: 5.2, hits: [.53], tell: .20, end: 1.2, arc: .5, dmg: 15, go: 6, cd: [.5, 1.1], reach: 4.3 }, { id: 'slash', c: 'Swing', s: .95, r: 4.4, hits: [.60], tell: .20, end: 1.35, arc: -.1, dmg: 15, go: 4, cd: [.5, 1.1], reach: 3.9 }, { id: 'spin', c: 'Spin', s: .75, r: 4.0, hits: [.82, 1.3], tell: .30, end: 1.7, arc: -2, dmg: 15, heavy: true, cd: [.8, 1.6], reach: 3.7 }, { id: 'over', c: 'Slam', s: .95, r: 7, min: 3.2, hits: [.77], tell: .26, end: 1.6, arc: .35, dmg: 20, heavy: true, go: 8, cd: [.8, 1.6], reach: 4.0 },
     { id: 'bilah', c: 'Slam', s: .85, r: 15, min: 3, hits: [.86], tell: .28, end: 1.7, dmg: 15, line: 9, cd: [.7, 1.4] }, { id: 'badai', c: 'Roar', s: .5, r: 20, hits: [1.1], tell: .15, end: 2.0, rain: 9, dmg: 15, cd: [.8, 1.5], p2: true }] },
-  // Bab 5: malaikat penjaga dan ksatria merah
+  // Bab 5: malaikat penjaga dan ksatria iblis
   malaikat: { hp: 140, rad: .45, sp: 2.2, run: 5.0, h: 1.65, near: 2.9, scale: 1.06, manusia: true, lincah: true, burst: [3.2, 3.2, 3.6], blade: [2.2, 2.6, 3.6], len: 1.05, atk: [
     { id: 'thrust', c: 'Thrust', s: .78, r: 4.0, hits: [.54], tell: .20, end: 1.25, arc: .55, dmg: 12, go: 4.5, cd: [.7, 1.6], reach: 3.2 }, { id: 'slash', c: 'Swing', s: .95, r: 3.2, hits: [.60], tell: .20, end: 1.35, arc: 0, dmg: 12, go: 3.6, cd: [.7, 1.6], reach: 2.8 }, { id: 'over', c: 'Slam', s: .95, r: 6.5, min: 3.2, hits: [.77], tell: .28, end: 1.6, arc: .35, dmg: 17, heavy: true, go: 7.5, cd: [1.2, 2.2], reach: 2.9 }] },
-  ksatria: { hp: 1280, rad: .85, sp: 2.1, run: 5.0, h: 2.5, near: 4.0, scale: 1.75, boss: 'Ksatria Emas', air: true, burst: [4.4, .8, .2], blade: [4.4, 2.4, .6], len: 1.7, atk: [
+  iblis: { hp: 1280, rad: .85, sp: 2.1, run: 5.0, h: 2.5, near: 4.0, scale: 1.75, boss: 'Ksatria Iblis', air: true, burst: [4.4, .8, .2], blade: [4.4, 2.4, .6], len: 1.7, atk: [
     { id: 'cleave', c: 'Swing', s: .85, r: 5.0, hits: [.60], tell: .24, end: 1.7, arc: -.2, dmg: 17, go: 4.5, cd: [.6, 1.2], reach: 4.4 }, { id: 'over', c: 'Slam', s: .85, r: 6, min: 1.8, hits: [.86], tell: .30, end: 1.8, arc: .2, dmg: 22, heavy: true, go: 5.5, cd: [.8, 1.6], reach: 4.3 }, { id: 'spin', c: 'Spin', s: .7, r: 4.8, hits: [.75, 1.2], tell: .30, end: 1.7, arc: -2, dmg: 15, heavy: true, cd: [.9, 1.7], reach: 4.3 },
     { id: 'crash', c: 'Leap', s: 1.0, r: 11, min: 4.8, hits: [1.10], tell: .3, end: 2.1, dmg: 22, heavy: true, ring: 3.4, jump: [.42, 1.08, 1.9], cd: [1, 1.8] }, { id: 'retak', c: 'Slam', s: .8, r: 15, min: 3, hits: [.92], tell: .30, end: 1.8, dmg: 15, line: 9, cd: [.8, 1.5] }, { id: 'hujan', c: 'Roar', s: .5, r: 20, hits: [1.2], tell: .15, end: 2.0, rain: 9, dmg: 15, cd: [.8, 1.5], p2: true }] },
 };
-KIND.gumi.lincah = true; // Bab 7: tubuh dan jurus dasar dipinjam dari Ra dan Ksatria Emas
+KIND.gumi.lincah = true; // Bab 7: jurus dasar dipinjam dari Ra dan Ksatria Iblis
 const ringan = (k, m) => KIND[k].atk.map((a) => a.dmg ? { ...a, dmg: Math.round(a.dmg * m) } : a);
-KIND.ksatria.atk = ringan('ksatria', .82);
+KIND.iblis.atk = ringan('iblis', .82);
+KIND.ksatria = { ...KIND.iblis, hp: 520, scale: 1.22, h: 1.85, rad: .6, near: 3.0, sp: 2.4, boss: 'Ksatria Emas, Panglima Menara', burst: [4.2, 3.0, 1.1], blade: [4.2, 3.0, 1.1], len: 1.7, atk: ringan('iblis', .72).filter((a) => a.id !== 'hujan').map((a) => ({ ...a, ...(a.reach ? { reach: a.reach * .78 } : {}), ...(a.r < 7 ? { r: a.r * .8 } : {}), ...(a.min < 3 ? { min: a.min * .8 } : {}) })) }; // panglima penjaga di Bab 5
+KIND.iblis.len = 1.6; KIND.iblis.blade = [4.6, .9, .25];
 KIND.perang = { ...KIND.dewa, atk: ringan('dewa', .8), hp: 1500, boss: 'Odin, Dewa Perang', sp: 2.7, run: 6.0, burst: [4.4, 3.2, 1.2], blade: [4.2, 3.0, 1.1], len: 1.05 };
 KIND.solgrim = { ...KIND.dewa, atk: ringan('dewa', .85), hp: 1500, boss: 'Chronos, Dewa Waktu', scale: 1.5, h: 2.15, sp: 2.5, run: 5.6, burst: [3.4, 2.2, 1], blade: [1.6, 2.2, 4.2], len: 1.25 };
-KIND.azgrath = { ...KIND.ksatria, atk: ringan('ksatria', .7), hp: 1000, boss: 'Azgrath, Raja Iblis', burst: [4.2, .4, .5], blade: [4.4, .35, .4], len: 1.6 };
+KIND.azgrath = { ...KIND.iblis, atk: ringan('iblis', .7), hp: 1000, boss: 'Azgrath, Raja Iblis', burst: [4.2, .4, .5], blade: [4.4, .35, .4], len: 1.6 };
 const WAVES = [{ f: [['slime', 0], ['slime', .2]], say: '' }]; // tiap bab mengisi K.W sendiri; padang: padang.js
-const MOOD = { solgrim: { angry: .4 }, perang: { angry: .6 }, azgrath: { angry: .7 },  malaikat: {}, ksatria: { angry: .6 },  dewa: { angry: .2 }, pelaut: { shout: .25 }, kapten: { angry: .8 },  pemburu: { angry: .4 }, varkas: { angry: .5 },  slime: {}, gumi: { angry: .7, grin: .35 }, queen: { angry: .45 }, svor: { grin: .7 }, ygg: { grin: .55 }, gru: { angry: .8 }, lamia: { grin: .6, angry: .3 } };
+const MOOD = { solgrim: { angry: .4 }, perang: { angry: .6 }, azgrath: { angry: .7 },  malaikat: {}, ksatria: { angry: .6 }, iblis: {},  dewa: { angry: .2 }, pelaut: { shout: .25 }, kapten: { angry: .8 },  pemburu: { angry: .4 }, varkas: { angry: .5 },  slime: {}, gumi: { angry: .7, grin: .35 }, queen: { angry: .45 }, svor: { grin: .7 }, ygg: { grin: .55 }, gru: { angry: .8 }, lamia: { grin: .6, angry: .3 } };
 
 class Foe {
   constructor(kind, body) { this.kind = kind; this.k = KIND[kind]; this.b = body; this.pos = V(); this.rad = this.k.rad; this.eye = this.k.h; this.active = false; this.dead = true; this.look = V(); this.rm = new THREE.Vector2(); this.v = new THREE.Vector2(); this.pa = V(); this.pb = V(); }
