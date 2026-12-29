@@ -1,0 +1,14 @@
+# Repo ini publik: hanya yang dibutuhkan game yang ikut. Semua lainnya diabaikan.
+/*
+!/.gitignore
+!/README.md
+!/index.html
+!/package.json
+!/package-lock.json
+!/public
+!/src
+.DS_Store
+public/assets/models/_try.glb
+public/assets/models/ortu_anim.glb
+public/assets/models/caster.glb
+public/assets/models/puppet.glb
