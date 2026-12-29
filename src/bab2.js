@@ -96,7 +96,7 @@ export class Bab2 extends Babak {
     if (b === 'varkas') { this.senjata(true); this.batas(0, 1, 15.6); this.taruh(.6, 4.4, 0); H.at(.1, 1.9, .1, 'std').play('Death', .01, 99); this.lawan(620, .1, 9.4, Math.PI); this.note('Varkas: Kali ini aku sungguhan, Dioz!', 4.5); }
     if (b === 'sesal') { this.taruh(-.1, -.5, 0, 'cine'); this.fv.active = false; W.at(0, 1.3, Math.PI, 'std').play('Stun', .05, .8); H.at(3.2, -.6, 1.2, 'std').play('Death', .01, 99); }
     if (b === 'lari') { W.hide(); this.ui.boss(null); this.wind.boss(false); K.pend = null; K.on = false; P.arena = null; this.senjata(true); this.taruh(0, 6, 0); P.boss = false; this.celah.visible = true; this.hit = 0; this.note('Langit berubah emas. Halvard sudah memperingatkanku soal ini.', 4.5); }
-    if (b === 'akhir') this.tamat('Lari', 'Dioz berlari menembus cahaya ungu sampai ambruk. Di sisi lain ada padang yang terasa ia kenal, dan bangkai mobilnya sendiri.', 'Lanjut: Nihil', './?ke=nihil');
+    if (b === 'akhir') this.tamat('Hari ini', 'Aku lari menembus cahaya ungu sampai ambruk. Waktu membuka mata, aku sudah di padang itu, di dekat mobilku sendiri.', 'Kembali ke padang', './?ke=nihil');
   }
   titik(L) { return L.map(([x, z, t]) => { const p = toW(x, z); return ['pemburu', t, , { x: p.x, z: p.z }]; }); }
   rute() { return { mulai: [0, 12.4, 0], hias: [['kolam', -14, 58, 0]], temuan: [{ x: 6.4, z: 37, y: .5, nama: 'jebakan kelinci', baca: ['Jebakannya kosong, talinya dipotong rapi. Kelinci tidak membawa pisau.'] }], usai: () => this.go('sore'),

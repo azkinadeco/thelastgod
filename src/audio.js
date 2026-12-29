@@ -24,6 +24,7 @@ export class Wind {
   jaw() { this.drop(70, 150, .9, .30, 'sawtooth'); this.noise(240, 900, .9, 1.1, 2.4); for (let i = 0; i < 7; i++) this.tone(260 + Math.random() * 240, .05, .05, 'square', .08 * i + Math.random() * .04); }
   snap(c = 0) { this.noise(400, 2200, .22, 2.0, 1); this.drop(150 + 60 * c, 50, .3, .5, 'sawtooth'); }
   crunch(c = 0) { this.drop(170, 34, .28 + .2 * c, .9); for (let i = 0; i < 6 + 6 * c; i++) this.noise(1800 + Math.random() * 1800, 400, .05, 2.4, 1.2, 'bandpass', i * .018); this.noise(500, 120, .3, 2, .6, 'lowpass'); }
+  napas() { this.noise(500, 1500, 1.25, .55, .9); this.noise(1300, 260, 1.9, .95, .7, 'bandpass', 1.35); } // tarik, lalu hembus panjang
   gulp() { this.drop(210, 85, .11, .30); this.noise(700, 260, .09, .9, 3); }
   crash(k = 1) { this.drop(120, 30, .35, .55 + .5 * k); this.noise(1400, 180, .30, 2.6 * k + .6, .5, 'lowpass'); for (let i = 0; i < 5; i++) this.noise(2400 + Math.random() * 2600, 900, .09, 1.1 * k, 2.5, 'bandpass', .01 + i * .03); [420, 611, 873].forEach((f, i) => this.tone(f * (1 + Math.random() * .03), .35, .05 * k, 'square', .01 * i)); for (let i = 0; i < 6 * k; i++) this.tone(2600 + Math.random() * 3000, .16, .018, 'triangle', .08 + Math.random() * .4); this.noise(1900, 1500, .7, .5 * k, 9, 'bandpass', .05); }
   door(o) { this.noise(o ? 900 : 300, o ? 300 : 90, .12, 1.6, 1); this.drop(o ? 240 : 120, o ? 110 : 45, .16, .45); if (o) this.tone(310, .4, .012, 'sawtooth', .15); }
