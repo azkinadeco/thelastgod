@@ -3,10 +3,11 @@
 import * as THREE from 'three';
 import { time } from './atmosphere.js';
 import { height } from './terrain.js';
-import { Motion, Feet, Gaze, Twist, Flow, restOf, arah } from './motion.js';
+import { Motion, Feet, Gaze, Twist, restOf, arah } from './motion.js';
+import { Luwes, ayun } from './luwes.js';
 import { fx } from './foes.js';
 
-const V = () => new THREE.Vector3(), Q = () => new THREE.Quaternion(), q = Q(), q2 = Q(), v = V(), w = V(), CC = 'CC_Base_';
+const V = () => new THREE.Vector3(), Q = () => new THREE.Quaternion(), q = Q(), q2 = Q(), v = V(), w = V(), CC = 'CC_Base_', SX = new THREE.Vector3(1, 0, 0), SZ = new THREE.Vector3(0, 0, 1);
 const MAP = { Hips: 'Hip', Spine: 'Waist', Spine1: 'Spine01', Spine2: 'Spine02', Neck: 'NeckTwist01', Head: 'Head' }, FN = ['Thumb', 'Index', 'Mid', 'Ring', 'Pinky'], NEXT = { Clav: 'Arm', Arm: 'Fore', Fore: 'Hand', Thigh: 'Calf', Calf: 'Foot' };
 for (const h of ['L', 'R']) { for (const [a, b] of Object.entries({ Clav: 'Clavicle', Arm: 'Upperarm', Fore: 'Forearm', Hand: 'Hand', Thigh: 'Thigh', Calf: 'Calf', Foot: 'Foot', Toe: 'ToeBase' })) MAP[a + h] = h + '_' + b; for (let f = 0; f < 5; f++) for (let k = 0; k < 3; k++) MAP[`F${f}${k}${h}`] = `${h}_${FN[f]}${k + 1}`; }
 const TWIST = ['L', 'R'].flatMap((h) => [['Forearm', 'Hand', 'ForearmTwist01', .40, 1], ['Forearm', 'Hand', 'ForearmTwist02', .40, 1], ['Upperarm', 'Forearm', 'UpperarmTwist01', -.78, 0], ['Upperarm', 'Forearm', 'UpperarmTwist02', .45, 0], ['Thigh', 'Calf', 'ThighTwist01', -.62, 0], ['Thigh', 'Calf', 'ThighTwist02', .35, 0]].map(([a, b, n, k, s]) => [`${CC}${h}_${a}`, `${CC}${h}_${b}`, `${CC}${h}_${n}`, k, s]));
@@ -22,7 +23,7 @@ class Mood {
   }
 }
 export class Azazela {
-  constructor(scene, { g, an }, { low = false, scale = 1.22, key = 'aza', hair: HR = /hair_freya/, sets = { std: ['Idle', 'Walk', 'Run'] }, bayang = /Body_[2-4]|hair_freya_1|Top|heels|short/, bahan = null } = {}) {
+  constructor(scene, { g, an }, { low = false, scale = 1.22, key = 'aza', hair: HR = /hair_freya/, sets = { std: ['Idle', 'Walk', 'Run'] }, bayang = /Body_[2-4]|hair_freya_1|Top|heels|short/, bahan = null, layang = false } = {}) {
     this.scene = scene; this.scale = 1; this.parts = {}; this.footOn = true; const U = this.U = { uHit: { value: 0 }, uGone: { value: 0 }, uBurn: { value: new THREE.Vector3(3.4, .25, .3) }, uTime: time, uSway: { value: V() } }, D = this.drv = an.scene, N = this.skin = g.scene, B = this.db = {}, C = this.nb = {};
     D.traverse((b) => { if (b.name && !/^Rig|^aza_|^ortu_|Scene/.test(b.name)) { b.isBone = true; B[b.name] = b; } }); N.traverse((b) => { if (b.isBone) C[b.name] = b; });
     // bahan aset dipakai apa adanya; hanya ditambah lapisan larut/kilat pukulan dan ayunan rambut
@@ -40,17 +41,31 @@ export class Azazela {
     const leg = (g2) => P(g2('ThighL')).distanceTo(P(g2('CalfL'))) + P(g2('CalfL')).distanceTo(P(g2('FootL'))); this.k = leg(c) / leg((n) => B[n]); this.h0 = P(B.Hips); this.n0 = P(c('Hips'));
     const sw = new THREE.Object3D(), Hn = c('HandR'), cH = this.link[Hn.name].c, kh = P(c('F20R')).distanceTo(P(c('HandR'))) / P(B.F20R).distanceTo(P(B.HandR)); sw.quaternion.copy(cH).invert().multiply(R(B.HandR).invert()).multiply(R(B.Sword)); sw.position.copy(P(B.Sword).sub(P(B.HandR))).applyQuaternion(A.HandR.clone().invert()).applyQuaternion(R(Hn).invert()).multiplyScalar(kh / scale); Hn.add(sw); this.bones = { Sword: sw, Head: c('Head') };
     this.list = []; const walk = (b) => { this.list.push([b, this.link[b.name]]); b.children.forEach((x) => x.isBone && walk(x)); }; walk(C[CC + 'BoneRoot']); this.hip = c('Hips');
-    this.tw = new Twist(C, restOf(C), TWIST); this.m = new Motion(D, an.animations, key, sets); this.flow = new Flow(B); this.feet = new Feet(B, height); this.gaze = new Gaze(B); this.show(false);
+    this.tw = new Twist(C, restOf(C), TWIST); this.m = new Motion(D, an.animations, key, sets); this.lw = new Luwes({ bones: B, scale: 1, root: D, ch: [], m: this.m }, { tw: false, kaki: this.k, miring: .8 }); this.ay = [{ x: 0, v: 0 }, { x: 0, v: 0 }]; this.mt = { n: 1, x: 0, y: 0, tx: 0, ty: 0 };
+    this.bagi = ['L', 'R'].flatMap((h) => [['Forearm', 'ElbowShareBone'], ['Calf', 'KneeShareBone']].map(([a, b]) => [C[`${CC}${h}_${a}`], C[`${CC}${h}_${b}`]])).filter(([a, b]) => a && b && b.parent === a).map(([a, b]) => ({ a, b, ri: a.quaternion.clone().invert(), r: b.quaternion.clone() })); // siku dan lutut: tulang bagi menekuk separuh, jadi sendi tidak mengempis
+    this.mata = ['L', 'R'].map((h) => C[`${CC}${h}_Eye`]).filter(Boolean).map((b) => ({ b, r: b.quaternion.clone() })); this.feet = new Feet(B, height); this.gaze = new Gaze(B); this.lay = layang ? { r: Object.fromEntries(['Hips', 'Spine', 'Spine1', 'Spine2', 'ThighL', 'ThighR', 'CalfL', 'CalfR', 'FootL', 'FootR'].map((n) => [n, B[n].quaternion.clone()])), h: B.Hips.position.clone(), v: 0 } : null; this.show(false);
+  }
+  // putar tulang di ruang badan (kerangka gerak harus sedang di titik nol)
+  putar(b, ax, a) { b.parent.getWorldQuaternion(q2); q.setFromAxisAngle(ax, a).multiply(q2); b.quaternion.premultiply(q.premultiply(q2.invert())); b.updateMatrixWorld(true); }
+  // arahkan tulang b supaya ujungnya (anak c) menuju arah d; k = seberapa kuat
+  tuju(b, c, d, k) { b.getWorldPosition(v); c.getWorldPosition(w).sub(v).normalize(); q.setFromUnitVectors(w, v.copy(d).normalize()); q2.identity().slerp(q, k); const g = q2.clone(); b.parent.getWorldQuaternion(q2); g.multiply(q2); b.quaternion.premultiply(g.premultiply(q2.invert())); b.updateMatrixWorld(true); }
+  nol() { const D = this.drv; D.position.set(0, 0, 0); D.rotation.set(0, 0, 0); D.updateMatrixWorld(true); }
+  melayang(dt) { // tubuh menggantung di udara: kaki rapat, satu lutut lebih menekuk, ujung kaki turun, tertinggal saat bergerak
+    const B = this.db, L = this.lay, t = time.value, sp = Math.hypot(this.lw.vx, this.lw.vz); L.v += (Math.min(1, sp / 4) - L.v) * (1 - Math.exp(-dt * 3)); for (const n in L.r) B[n].quaternion.slerp(L.r[n], /Spine|Hips/.test(n) ? .7 : 1); B.Hips.position.lerp(L.h, .85); this.nol();
+    this.putar(B.Hips, SX, .05 + .16 * L.v + .02 * Math.sin(t * 1.1)); this.putar(B.Spine1, SX, -.05 - .05 * L.v + .025 * Math.sin(t * 1.1 + .9)); this.putar(B.Hips, SZ, .025 * Math.sin(t * .7));
+    this.putar(B.ThighL, SX, -.10 + .30 * L.v + .05 * Math.sin(t * 1.1 + .6)); this.putar(B.ThighR, SX, -.34 + .40 * L.v + .06 * Math.sin(t * 1.1 + 1.5)); this.putar(B.CalfL, SX, .22 + .20 * L.v + .07 * Math.sin(t * 1.1 - .5)); this.putar(B.CalfR, SX, .78 - .10 * L.v + .09 * Math.sin(t * 1.1 + .5)); this.putar(B.FootL, SX, .55); this.putar(B.FootR, SX, .50 + .08 * Math.sin(t * 1.1 - .2));
   }
   set(n, x) { this.U[n].value = x; }
-  show(x) { this.root.visible = x; if (x) this.scene.add(this.root); else this.scene.remove(this.root); this.flow && (this.flow.on = false); }
+  show(x) { this.root.visible = x; if (x) this.scene.add(this.root); else this.scene.remove(this.root); this.lw?.mati(); }
   vis(x) { this.show(x); }
   pose(dt, pos, face, spd, look, y0 = pos.y) {
-    const D = this.drv, N = this.root, sp = spd / this.k; this.m.step(dt, sp); this.flow.apply(dt, this.m.cur ? .8 : 0); this.ubah?.(); D.position.set(pos.x, y0, pos.z); D.rotation.set(0, face, 0); D.updateMatrixWorld(true); this.gaze.apply(dt, face, look, 1); if (this.footOn) this.feet.apply(dt, y0, 1); D.updateMatrixWorld(true);
+    const D = this.drv, N = this.root, sp = spd / this.k; this.m.step(dt, sp); this.lw.sebelum(dt); if (this.lay) this.melayang(dt); this.ubah?.(dt); D.position.set(pos.x, y0, pos.z); D.rotation.set(0, face, 0); D.updateMatrixWorld(true); this.lw.sesudah(dt, pos, face, !this.footOn); this.gaze.apply(dt, face, look, 1); if (this.footOn) this.feet.apply(dt, y0, 1); this.lw.kakiTapak(dt, pos, y0, face, this.footOn); D.updateMatrixWorld(true);
     N.position.copy(D.position); N.quaternion.copy(D.quaternion); N.updateMatrixWorld(true); const W = this.W ||= new Map();
     for (const [b, l] of this.list) { const pw = W.get(b.parent) || arah(b.parent, q2); let o = W.get(b); if (!o) W.set(b, o = Q()); if (l) { arah(l.d, o).multiply(l.c); b.quaternion.copy(q.copy(pw).invert().multiply(o)); } else o.copy(pw).multiply(b.quaternion); }
     // pinggul: tinggi diam aset + gerak pinggul kerangka gerak, dikali perbandingan panjang kaki
-    this.db.Hips.getWorldPosition(v); D.worldToLocal(v).sub(this.h0).multiplyScalar(this.k).add(this.n0); N.localToWorld(v); this.hip.parent.updateWorldMatrix(true, false); this.hip.position.copy(this.hip.parent.worldToLocal(v)); this.tw.apply();
-    const s = this.sway ||= V(), f = this.f0 ?? face; this.f0 = face; const turn = Math.atan2(Math.sin(face - f), Math.cos(face - f)) / Math.max(dt, .001); w.set(Math.max(-.12, Math.min(.12, -turn * .018)), 0, -Math.min(.12, spd * .022)); s.lerp(w, 1 - Math.exp(-dt * 5)); this.U.uSway.value.copy(s); this.face.update(dt); N.updateMatrixWorld(true);
+    this.db.Hips.getWorldPosition(v); D.worldToLocal(v).sub(this.h0).multiplyScalar(this.k).add(this.n0); N.localToWorld(v); this.hip.parent.updateWorldMatrix(true, false); this.hip.position.copy(this.hip.parent.worldToLocal(v)); this.tw.apply(); for (const o of this.bagi) { q.copy(o.ri).multiply(o.a.quaternion).invert(); if (q.w < 0) q.set(-q.x, -q.y, -q.z, -q.w); o.b.quaternion.identity().slerp(q, .5).multiply(o.r); }
+    if (this.mata.length && dt > 0) { const E = this.mt; E.n -= dt; if (E.n < 0) { E.n = .4 + Math.random() * 2.2; E.tx = (Math.random() - .5) * .22; E.ty = (Math.random() - .5) * .10; } const k = 1 - Math.exp(-dt * 30); E.x += (E.tx - E.x) * k; E.y += (E.ty - E.y) * k; for (const o of this.mata) { arah(o.b.parent, q2); const p2 = W.get(o.b.parent); if (p2) q2.copy(p2); w.set(0, 1, 0).applyQuaternion(q.copy(q2).invert()); o.b.quaternion.setFromAxisAngle(w, E.x); w.set(Math.cos(face), 0, -Math.sin(face)).applyQuaternion(q); o.b.quaternion.premultiply(q.setFromAxisAngle(w, E.y)).multiply(o.r); } } // mata berpindah pandang kecil-kecil
+    const f = this.f0 ?? face; this.f0 = face; const turn = Math.atan2(Math.sin(face - f), Math.cos(face - f)) / Math.max(dt, .001), L = this.lw, kd = L.vx * Math.sin(face) + L.vz * Math.cos(face), kl = L.vx * Math.cos(face) - L.vz * Math.sin(face), j = (x) => Math.max(-.14, Math.min(.14, x)), s = this.sway ||= V(); // rambut dan kain berpegas: tertinggal, lewat, lalu tenang
+    if (dt > 0) s.set(ayun(this.ay[0], j(-turn * .018 - kl * .020), 7.5, .32, dt), 0, ayun(this.ay[1], j(-kd * .024 + L.kejut.x * .2), 7, .34, dt)); this.U.uSway.value.copy(s); this.face.update(dt); N.updateMatrixWorld(true);
   }
 }
