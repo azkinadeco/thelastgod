@@ -25,7 +25,7 @@ const GOLD = { color: 0xd39a3a, roughness: .26, metalness: 1, envMapIntensity: 1
 const VIO = { color: 0x3c1c66, roughness: .32, clearcoat: .6 }, SCALE = '{ vec2 q=vec2((vO.x+vO.z*sign(vO.x))*20.,(vO.y-abs(vO.z)*.7)*24.); float r=floor(q.y); q.x+=mod(r,2.)*.5; vec2 f=vec2(fract(q.x)-.5,fract(q.y)); float d=length(f*vec2(1.5,1.)); outgoingLight*=mix(1.12,.60,smoothstep(.55,1.0,d))*(.55+.75*ns(vO*vec3(16.,9.,16.))); }';
 const KULIT = '{ float a=ns(vO*vec3(34.,30.,34.)), b=ns(vO*vec3(150.)); outgoingLight*=.50+.85*a*(.7+.6*b); outgoingLight+=vec3(.055,.038,.024)*smoothstep(.68,.86,a)*b; }';
 const URAT = '{ float u=abs(ns(vO*vec3(15.,11.,15.)+3.)-.5), m=smoothstep(.50,.62,ns(vO*5.+7.)); outgoingLight+=vec3(2.2,.18,1.7)*smoothstep(.016,.003,u)*m*(.65+.35*sin(uTime*2.+vO.y*9.)); }';
-const LOOK = {
+export const LOOK = {
   gumi: { burn: [2.6, .8, 3.8], skin: 'smoothstep(.02,.05,diffuseColor.r)*.35', eye: [5.5, 1.1, 8.], slit: 1, hair: { root: 0x0d0516, tip: 0x4a1f7a, shine: .18, rough: .44 }, fur: { root: 0x7d7092, tip: 0xb9adcb, shine: .05, rough: .85, sway: .6 }, glow: [3.2, .9, 5.2], flame: [1.9, .35, 3.1],
     under: { color: 0x6b5e7c, roughness: .95 }, claw: { color: 0x3a0f5a, roughness: .22, clearcoat: 1, emissive: 0x9a3cff, emissiveIntensity: .8 }, cloth: { color: 0x2b1838, roughness: .82, side: THREE.DoubleSide, sheen: 1, sheenColor: new THREE.Color(.35, .2, .5), sheenRoughness: .5, fx: { frag: WEAVE, key: 'w' } },
     chains: [...LONG(26), ['TL', 7, { lentur: .34, stiff: 34, damp: 3.2, grav: 1, wind: 5 }]], sets: { std: ['Idle', 'Walk', 'Run'] } },
