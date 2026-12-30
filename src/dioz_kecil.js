@@ -1,4 +1,4 @@
-// Dioz umur 5 tahun: badan anak sungguhan dari blender/build_kecil.py, memakai Body yang sama dengan Arden dan Liora (ekspresi, tatapan, gestur). Hanya untuk adegan cerita.
+// Zero umur 5 tahun: badan anak sungguhan dari blender/build_kecil.py, memakai Body yang sama dengan Arden dan Liora (ekspresi, tatapan, gestur). Hanya untuk adegan cerita.
 import * as THREE from 'three';
 import { Body } from './foes.js';
 import { tilt } from './motion.js';

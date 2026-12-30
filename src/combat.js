@@ -90,8 +90,8 @@ export class Combat {
   mouth() { return this.p.d.bones.Sword.localToWorld(this._w.set(0, (.62 + 1.05 * this.p.big) * .85, 0)).clone(); }
   bite(a, sx, sz) { // rahang mengatup: sasaran terdekat tergigit dan darahnya disedot selama mulut menahan
     const P = this.p; let b = null, bs = 1e9; for (const f of this.list) { if (!f.active || f.dead || f.state === 'in' || f.air > 1.6) continue; const dx = f.pos.x - P.pos.x, dz = f.pos.z - P.pos.z, d = Math.hypot(dx, dz) - f.rad; if (d < a.r && (d < .7 || (dx * sx + dz * sz) / (d + f.rad) > a.arc) && d < bs) { bs = d; b = f; } }
-    const m = this.mouth(); this.wind.crunch(a.charge); P.cam.shake = .25 + .35 * a.charge; if (!b) { this.fx.burst(m, 10, 3, [1.6, .5, 3], .05, .4); return; }
-    P.api?.nyala(10 + 5 * a.charge); P.hitam.letup(m, 26, 3.2, .55); P.hitam.sl.arah = 1; this.wind.apiNyala(); this.fx.flash(m, [.15, .45, 1], 46); this.damage(b, a, sx, sz); if (b.state === 'heal') return; this.stop = .10 + .08 * a.charge; this.fx.burst(m, 26 + 30 * a.charge, 5, [2.4, .06, .10], .08, .8, 9); if (b.dead) { P.hp = Math.min(100, P.hp + 8 + 10 * a.charge); return; }
+    const m = this.mouth(); this.wind.crunch(a.charge); P.cam.shake = .25 + .35 * a.charge; if (!b) { this.fx.burst(m, 14, 3, [.1, .6, 2.6], .05, .4); P.hitam.letup(m, 16, 2.6, .5); this.wind.apiNyala(); return; }
+    P.api?.nyala(14 + 6 * a.charge); P.hitam.letup(m, 26, 3.2, .55); P.hitam.sl.arah = 1; this.wind.apiNyala(); this.fx.flash(m, [.15, .45, 1], 46); this.damage(b, a, sx, sz); if (b.state === 'heal') return; this.stop = .10 + .08 * a.charge; this.fx.burst(m, 26 + 30 * a.charge, 5, [2.4, .06, .10], .08, .8, 9); if (b.dead) { P.hp = Math.min(100, P.hp + 8 + 10 * a.charge); return; }
     const n = 4 + Math.round(8 * a.charge); this.free(b); b.state = 'held'; b.t = 0; b.kx = b.kz = 0; b.play('Stun', .10, 1); if (b.b.jawTo !== undefined) { b.b.jawTo = .8; b.b.yTo = 1.2; } P.latch = { f: b, t: 0, i: 0, n, c: a.charge }; P.inv = Math.max(P.inv, n * .13 + .35);
   }
   drain(L, dt) {

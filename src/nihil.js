@@ -6,7 +6,7 @@ import { colliders } from './props.js';
 import { intip, pelan } from './tempo.js';
 
 export const NIHIL_POS = new THREE.Vector3(20.5, 0, -8.5);
-const TALK = [[1.2, 'Void Sword: Akhirnya. Cahaya ungu itu buatan ibumu. Ia menaruhku di sini untukmu.'], [4.8, 'Dioz: Pedangnya bisa bicara. Dan kau kenal ibuku?'], [8.4, 'Void Sword: Aku menjaga darahnya. Namaku Void Sword, dan makananku dewa. Dewa yang mengejarmu sejak umur lima tahun.'], [12.4, 'Dioz: Aku cuma mau pulang. Ke duniaku yang dulu.'], [15.6, 'Void Sword: Jalan pulang cuma ada satu, di takhta mereka. Dua belas dewa menjaganya.'], [19.6, 'Void Sword: Cabut aku. Aku dapat makan, kau dapat jalan pulang. Kau bisa berhenti lari.']];
+const TALK = [[1.2, 'Void Sword: Akhirnya. Cahaya ungu itu buatan ibumu. Ia menaruhku di sini untukmu.'], [4.8, 'Zero: Pedangnya bisa bicara. Dan kau kenal ibuku?'], [8.4, 'Void Sword: Aku menjaga darahnya. Namaku Void Sword, dan makananku dewa. Dewa yang mengejarmu sejak umur lima tahun.'], [12.4, 'Zero: Aku cuma mau pulang. Ke duniaku yang dulu.'], [15.6, 'Void Sword: Jalan pulang cuma ada satu, di takhta mereka. Dua belas dewa menjaganya.'], [19.6, 'Void Sword: Cabut aku. Aku dapat makan, kau dapat jalan pulang. Kau bisa berhenti lari.']];
 export const TALK_END = 22.4, GRIP = .62, SCALE = .85, GY = .055; // GRIP = jarak pusat genggaman ke pangkal bilah
 
 // Rahang: punggung pedang (w=1) dan bilah bawah (w=-1) berputar pada engsel di pangkal; gusi (w=2) melar di antaranya

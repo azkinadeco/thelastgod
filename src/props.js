@@ -1,4 +1,4 @@
-// Mobil Dioz, pohon, batu, menara perak, benang langit, debu cahaya.
+// Mobil Zero, pohon, batu, menara perak, benang langit, debu cahaya.
 import * as THREE from 'three';
 import { daftarAlam } from './alam.js';
 import { SUN, SUN_XZ, time, kasar } from './atmosphere.js';

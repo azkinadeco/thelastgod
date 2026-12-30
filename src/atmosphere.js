@@ -89,7 +89,7 @@ export async function buildSky(scene, renderer, load) {
       }
       void main(){
         vec3 d = normalize(vD);
-        // Retakan: luka di langit tempat mobil Dioz jatuh
+        // Retakan: luka di langit tempat mobil Zero jatuh
         float az = atan(d.z,d.x) - ${f(Math.atan2(sz, sx) - 0.62)};
         az = mod(az+3.14159, 6.28318)-3.14159; float el = asin(d.y);
         float s = clamp((el-.17)/.40, 0., 1.);

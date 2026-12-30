@@ -7,7 +7,7 @@ import { NOISE } from './foes.js';
 import { Azazela } from './azazela.js';
 
 export const CALL_CD = 26; const V = () => new THREE.Vector3(), rnd = (a, b) => a + Math.random() * (b - a), sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, G = [.35, 2.6, .30];
-const CLAP = 1.42, CRUSH = 1.95, END = 3.1, TALK = ['Sirenna: Aku bantu! Tutup telingamu, Dioz!', 'Sirenna: Mereka sudah kutahan. Serang sekarang!', 'Sirenna: Giliranku menyanyi!'];
+const CLAP = 1.42, CRUSH = 1.95, END = 3.1, TALK = ['Sirenna: Aku bantu! Tutup telingamu, Zero!', 'Sirenna: Mereka sudah kutahan. Serang sekarang!', 'Sirenna: Giliranku menyanyi!'];
 const CELL = `${NOISE} vec3 h3(vec3 p){ return fract(sin(vec3(dot(p,vec3(127.1,311.7,74.7)),dot(p,vec3(269.5,183.3,246.1)),dot(p,vec3(113.5,271.9,124.6))))*43758.5453); }
   vec3 cell(vec3 x){ vec3 n=floor(x),f=fract(x); float a=9.,b=9.,id=0.; for(int k=-1;k<=1;k++)for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){ vec3 g=vec3(i,j,k),o=h3(n+g); vec3 r=g+o*.86-f; float d=dot(r,r); if(d<a){ b=a; a=d; id=o.x; } else if(d<b) b=d; } return vec3(sqrt(a),sqrt(b)-sqrt(a),id); }`;
 function stone(U) { // batu lumut berlempeng, retaknya menyala hijau

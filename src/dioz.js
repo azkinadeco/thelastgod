@@ -1,4 +1,4 @@
-// Bahan dan rakitan Dioz. Mata: cokelat biasa, berubah hitam berpupil putih saat bertarung (uFight 0..1).
+// Bahan dan rakitan Zero. Mata: cokelat biasa, berubah hitam berpupil putih saat bertarung (uFight 0..1).
 import * as THREE from 'three';
 import { time } from './atmosphere.js';
 import { skin, hairMat, Face } from './human.js';

@@ -31,7 +31,7 @@ export class Reaper {
   leave() { this.on = false; this.vis(false); this.hold(); }
   hold() { this.held = true; this.b.bones.Sword.add(this.sc); this.sc.position.set(0, 0, 0); this.sc.quaternion.identity(); this.sc.scale.setScalar(1 / (this.b.bones.Sword.getWorldScale(this._a).x || 1)); }
   drop(x, y, z, tilt) { this.held = false; this.scene.add(this.sc); this.sc.visible = true; this.sc.scale.setScalar(1.15); this.sc.position.set(x, y, z); this.sc.rotation.set(Math.PI + tilt, .6, .12); } // sabit lepas, bilah di bawah
-  join() { // mulai bertarung di samping Dioz
+  join() { // mulai bertarung di samping Zero
     const P = this.C.p; if (!this.on) { this.on = true; this.vis(true); this.pos.set(P.pos.x + Math.cos(P.face) * 1.6, 0, P.pos.z - Math.sin(P.face) * 1.6); this.gone = 0; this.b.set('uGone', 0); } this.hold(); this.state = 'free'; this.cd = 1.5; this.kgTo = 1; this.b.m.release(.2);
   }
   play(c, f = .12, s = 1) { return this.b.m.play(c, f, s); }

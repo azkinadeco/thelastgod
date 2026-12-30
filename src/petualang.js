@@ -1,4 +1,4 @@
-// Penunjuk arah dan temuan: dipakai semua bagian yang meminta Dioz berjalan ke suatu tempat. Satu tujuan dalam satu waktu.
+// Penunjuk arah dan temuan: dipakai semua bagian yang meminta Zero berjalan ke suatu tempat. Satu tujuan dalam satu waktu.
 import * as THREE from 'three';
 import { time } from './atmosphere.js';
 import { height } from './terrain.js';

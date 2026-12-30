@@ -1,4 +1,4 @@
-// Cat, celah panel, lampu, dan kaca coupe putih Dioz. Semua garis dihitung per piksel dari posisi asli (UV) supaya tajam dari dekat.
+// Cat, celah panel, lampu, dan kaca coupe putih Zero. Semua garis dihitung per piksel dari posisi asli (UV) supaya tajam dari dekat.
 import * as THREE from 'three';
 import { noise } from './terrain.js';
 

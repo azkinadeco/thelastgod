@@ -1,4 +1,4 @@
-// Mata biru api Dioz sesudah gigitan Rahang: iris menyala (uApi di dioz.js) dan lidah api yang tertiup ke belakang dari ujung mata.
+// Mata biru api Zero sesudah gigitan Rahang: iris menyala (uApi di dioz.js) dan lidah api yang tertiup ke belakang dari ujung mata.
 import * as THREE from 'three';
 import { time } from './atmosphere.js';
 import { damp } from './motion.js';

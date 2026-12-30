@@ -1,4 +1,4 @@
-// Pakaian Dioz: 'bandit' (Bab 2 sampai ia menggenggam Void Sword) dan 'jubah' (mantel hitam panjang sesudahnya). Bentuknya dari blender/build_baju.py (baju.glb).
+// Pakaian Zero: 'bandit' (Bab 2 sampai ia menggenggam Void Sword) dan 'jubah' (mantel hitam panjang sesudahnya). Bentuknya dari blender/build_baju.py (baju.glb).
 import * as THREE from 'three';
 import { time } from './atmosphere.js';
 import { bahan } from './foes.js';
@@ -6,7 +6,7 @@ import { Chain } from './human.js';
 import { satukan } from './rinci.js';
 
 const RANTAI = ['JA', 'JB', 'JC', 'JD', 'JE', 'JF'], SUDUT = [.62, 1.55, 2.62, -2.62, -1.55, -.62];
-export function jahit(d, gltf) { // pasang semua mesh ke tulang Dioz; d.pakai(nama) memilih yang tampak
+export function jahit(d, gltf) { // pasang semua mesh ke tulang Zero; d.pakai(nama) memilih yang tampak
   if (d.busana) return d; const U = { uHit: { value: 0 }, uGone: { value: 0 }, uBurn: { value: new THREE.Vector3(1, 1, 1) }, uTime: time, uSway: { value: new THREE.Vector3() } }, L = []; gltf.scene.updateMatrixWorld(true); gltf.scene.traverse((m) => m.isSkinnedMesh && L.push(m));
   const src = {}; for (const m of L) for (const b of m.skeleton.bones) src[b.name] = b; const ekor = {}; for (const r of RANTAI) { const b = src[r + '0']; if (!b) continue; d.bones.Hips.add(b); ekor[r] = []; b.traverse((x) => { if (x.isBone) { ekor[r].push(x); d.bones[x.name] = x; } }); }
   const body = d.parts.d_body, induk = body.parent; d.busana = { bandit: [], jubah: [] };

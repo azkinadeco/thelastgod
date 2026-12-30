@@ -1,4 +1,4 @@
-// Api biru kehitaman Void Sword: menyala sesudah Rahang menggigit (selama mata Dioz berapi). Inti hitam menutup latar, tepinya biru listrik.
+// Api biru kehitaman Void Sword: menyala sesudah Rahang menggigit (selama mata Zero berapi). Inti hitam menutup latar, tepinya biru listrik.
 // Bagian: lidah api (instanced), pita tebasan, dan sabit api yang terbang ke depan di tiap serangan.
 import * as THREE from 'three';
 import { time } from './atmosphere.js';

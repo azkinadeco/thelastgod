@@ -1,4 +1,4 @@
-// Dioz: gerak, jurus, kamera orang ketiga. Pertarungan membaca `hits` dan `state`; hanya berkas ini yang mengubah pose Dioz.
+// Zero: gerak, jurus, kamera orang ketiga. Pertarungan membaca `hits` dan `state`; hanya berkas ini yang mengubah pose Zero.
 import { Luwes, Pegas } from './luwes.js';
 import { MataApi } from './mata.js';
 import { ApiHitam } from './apihitam.js';
@@ -7,6 +7,7 @@ import { salin } from './rinci.js';
 import { height } from './terrain.js';
 import { colliders } from './props.js';
 import { dressDioz } from './dioz.js';
+import { dressZero } from './zero.js';
 import { Trail } from './fx.js';
 import { Motion, Feet, Gaze, Twist, Flow, restOf, tilt, damp, wrap, MOVES } from './motion.js';
 
@@ -22,7 +23,7 @@ const FACE = { free: { angry: .10 }, armed: { angry: .55 }, atk: { shout: .75, a
 
 export class Player {
   constructor(scene, gltf, tex, nihil) {
-    this.lv = typeof location === 'undefined' ? 0 : +new URLSearchParams(location.search).get('bab') || 0; /* tiap bab satu kekuatan baru: 4 gigi emas, 5 angin, 6 kulit bayangan, 7 lagu, 8 raja iblis tunduk */ this.scene = scene; this.d = dressDioz(gltf, tex); this.root = this.d.root; this.tw = new Twist(this.d.bones, restOf(this.d.bones)); this.flow = new Pegas(this.d.bones); this.tight = 0; this.clips = gltf.animations; scene.add(this.root);
+    this.lv = typeof location === 'undefined' ? 0 : +new URLSearchParams(location.search).get('bab') || 0; /* tiap bab satu kekuatan baru: 4 gigi emas, 5 angin, 6 kulit bayangan, 7 lagu, 8 raja iblis tunduk */ this.scene = scene; this.d = tex ? dressDioz(gltf, tex) : dressZero(gltf); this.root = this.d.root; this.tw = new Twist(this.d.bones, restOf(this.d.bones)); this.flow = new Pegas(this.d.bones); this.tight = 0; this.clips = gltf.animations; scene.add(this.root);
     this.m = new Motion(this.root, gltf.animations, 'dioz', { calm: ['Idle', 'Walk', 'Run', 'Sprint'], armed: ['FightIdle', 'FightWalk', 'FightRun', 'FightSprint'], pikul: ['Pikul', 'PikulWalk', 'FightRun', 'FightSprint'] }); this.feet = new Feet(this.d.bones, height); this.gaze = new Gaze(this.d.bones); this.lw = new Luwes({ bones: this.d.bones, scale: 1, root: this.root, ch: [], m: this.m }, { depan: .35, miring: 0, tw: false }); this.rm = new THREE.Vector2(); this.turn = 0; this.lean = 0; this.roll = 0; this.look = V(); this.sac = 0;
     this.pos = V(); this.vel = new THREE.Vector2(); this.yaw = 0; this.pitch = 0; this.face = 0; this.bob = 0; this.cam = { p: V(), t: V(), dist: 3.2, fov: 52, shake: 0, init: false };
     this.nihil = nihil; this.fight = 0; this.trail = new Trail(scene, [1.5, .5, 3.2]); this.hitam = new ApiHitam(scene); this._a = V(); this._b = V(); this.reset();
@@ -46,7 +47,7 @@ export class Player {
   skill() { const k = this.biteStart(); if (k) this.auto = .55; return k; }
   biteStart() { if (this.alt) return this.exec(); if (this.kunci || !this.armed || this.bilah || this.jejak < 20 || !['free', 'atk'].includes(this.state)) return false; this.jejak -= 20; this.combo = 0; this.state = 'charge'; this.t = 0; this.charge = 0; this.auto = 0; this.atk = null; this.aim(9); this.play('BiteHold', .12, 1); this.ev?.('jaw'); return true; }
   biteEnd() { if (this.state === 'charge') this.want = true; }
-  snap() { const c = this.charge; this.want = false; this.state = 'bite'; this.t = 0; this.done = false; this.latch = null; this.aim(7 + c * 2); this.atk = { ...BITE, dmg: (22 + 34 * c) * (this.lv >= 4 ? 1.25 : 1), r: 3.0 + 1.5 * c, charge: c }; this.play('Bite', .05, 1); this.ev?.('snap', this.atk); }
+  snap() { const c = this.charge; this.want = false; this.state = 'bite'; this.t = 0; this.done = false; this.latch = null; this.aim(7 + c * 2); this.atk = { ...BITE, dmg: (22 + 34 * c) * (this.lv >= 4 ? 1.25 : 1), r: 3.0 + 1.5 * c, charge: c }; this.play('Bite', .05, 1); this.ev?.('snap', this.atk); this.api?.nyala(9 + 4 * c); /* setiap gigitan menyalakan Void Sword, kena atau tidak */ }
   dodge(mx, mz) { // arah gerak relatif hadap memilih klip: samping, mundur, atau berguling maju
     if (this.cdDodge > 0 || ['dead', 'cine', 'hit', 'down'].includes(this.state) || !this.armed) return; const l = Math.hypot(mx, mz), sf = Math.sin(this.face), cf = Math.cos(this.face); let lx = 0, lf = -1; if (l > .1) { lx = (mx * cf - mz * sf) / l; lf = (mx * sf + mz * cf) / l; } this.leave();
     this.state = 'dodge'; this.t = 0; this.inv = .36; this.cdDodge = this.gesit === false ? .58 : .46; this.combo = 0; let c = 'DodgeB', sp = 1.55, k = 2.3; if (lf > .55) { c = 'Roll'; sp = 2.15; k = .72; if (l > .1) this.face = Math.atan2(mx, mz); } else if (Math.abs(lx) > .6) { c = lx > 0 ? 'DodgeL' : 'DodgeR'; k = 1.45; const w = Math.atan2(mx, mz) - Math.sign(lx) * Math.PI / 2; this.face += wrap(w - this.face) * .7; } else if (l > .1) this.face = Math.atan2(-mx, -mz);

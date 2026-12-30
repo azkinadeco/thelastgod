@@ -98,19 +98,19 @@ export function buildTerrain(scene, tex, shared) {
         vec3 g = texture2D(gD, q*.38).rgb, m = texture2D(mD, q*.31).rgb;
         vec2 ruv = abs(wn.x) > abs(wn.z) ? vW.zy : vW.xy; vec3 r = vec3(0.), b = vec3(0.,0.,1.);
         float dm = 1.-smoothstep(.25,.75, gm + (m.g-.3)*.9); float far = smoothstep(18., 90., length(vW-cameraPosition)); vec4 nk = texture2D(uNoise, q*.011+.13), nh = texture2D(uNoise, q*.047); // bercak besar dan rumpun
-        float batuan = smoothstep(.60,.70, nk.g*.62+nh.g*.38 + smoothstep(.03,.14,sl)*.13)*smoothstep(40.,85.,length(vW-cameraPosition)); // singkapan batu di lereng jauh
+        float batuan = smoothstep(.67,.78, nk.g*.62+nh.g*.38 + smoothstep(.03,.14,sl)*.13)*smoothstep(40.,85.,length(vW-cameraPosition)); // singkapan batu di lereng jauh
         float rm = max(smoothstep(.16,.26, sl + (mc-.5)*.12), batuan);
         vec2 rx = dFdx(ruv)*.16, ry = dFdy(ruv)*.16; if (rm > 0.) { r = textureGrad(rD, ruv*.16, rx, ry).rgb; b = textureGrad(rN, ruv*.16, rx, ry).xyz*2.-1.; // tebing hanya dibaca di tempat curam
           float lp = texture2D(uNoise, vec2(vW.y*.030+nk.g*.22, .37)).g, ck = texture2D(uNoise, vec2(ruv.x*.050+nh.r*.10, vW.y*.019+nh.g*.05)).g, c2 = texture2D(uNoise, vec2((ruv.x+.8)*.050+nh.r*.10, vW.y*.019+nh.g*.05)).g; vec3 rb = textureGrad(rD, ruv*.037, rx*.23, ry*.23).rgb; // lapisan mendatar, celah tegak, dan bongkah besar
           r = mix(r, rb*1.15, .45)*(.50+.95*smoothstep(.36,.62,lp))*(.42+.80*smoothstep(.36,.54,ck)); r *= vec3(1.18,.92,.86); b.x += (ck-c2)*(2.5+4.*nh.g); }
         vec3 gc = g*mix(vec3(.50,.46,.26), vec3(.78,.62,.33), mc);
         // rumput dari jauh: warna sama dengan helai di dekat pemain, rumpun terang gelap, dan semak tua
-        float rp = nh.g*.55 + texture2D(uNoise, q*.16).g*.45, hl = texture2D(uNoise, q*vec2(.021,.017)).b; vec3 fieldC = mix(vec3(.115,.120,.036), vec3(.36,.255,.10), smoothstep(.34,.62,mc*.55+nk.r*.45)); fieldC *= .50+1.05*smoothstep(.30,.68,rp)+.35*(hl-.5);
-        float smk = smoothstep(.66,.72, nh.g*.7+texture2D(uNoise, q*.09+.4).g*.3)*far; fieldC = mix(fieldC, mix(vec3(.050,.048,.022), vec3(.13,.045,.05), step(.5,nk.g)), smk*.85); tB = far*gm*(1.-rm)*(1.-smk*.7)*smoothstep(.25,.7,rp);
+        float rp = nh.g*.55 + texture2D(uNoise, q*.16).g*.45, hl = texture2D(uNoise, q*vec2(.021,.017)).b; vec3 fieldC = mix(vec3(.115,.108,.038), vec3(.27,.195,.080), smoothstep(.25,.72,mc*.6+nk.r*.4)); fieldC *= .86+.30*smoothstep(.25,.75,rp)+.12*(hl-.5);
+        float smk = smoothstep(.66,.72, nh.g*.7+texture2D(uNoise, q*.09+.4).g*.3)*far; fieldC = mix(fieldC, mix(vec3(.050,.048,.022), vec3(.13,.045,.05), step(.5,nk.g)), smk*.28); tB = far*gm*(1.-rm)*(1.-smk*.7)*smoothstep(.25,.7,rp);
         gc = mix(gc*.55, fieldC, far*gm);
         vec3 c = mix(gc, m*vec3(.62,.52,.46), dm); c = mix(c, r*vec3(.78,.70,.68), rm);
         diffuseColor.rgb = c * mix(.75, 1.2, mc);
-        vec3 a = mix(texture2D(gN, q*.38).xyz, texture2D(mN, q*.31).xyz, dm)*2.-1.; tN = vec3(a.x,0.,a.y)*(1.-far*.6) + vec3(nh.r-.5,0.,nh.g-.5)*far*1.5;
+        vec3 a = mix(texture2D(gN, q*.38).xyz, texture2D(mN, q*.31).xyz, dm)*2.-1.; tN = vec3(a.x,0.,a.y)*(1.-far*.6) + vec3(nh.r-.5,0.,nh.g-.5)*far*.45;
         tN = mix(tN, abs(wn.x)>abs(wn.z) ? vec3(0.,b.y,b.x) : vec3(b.x,b.y,0.), rm)*1.1; tR = mix(.95,.8,max(dm,rm)*(1.-m.g));`)
       .replace('#include <emissivemap_fragment>', `{ vec3 vd = normalize(vW-cameraPosition); float bk = pow(max(dot(vd, vec3(${SUN_XZ.x.toFixed(4)},0.,${SUN_XZ.y.toFixed(4)})),0.),3.); totalEmissiveRadiance += diffuseColor.rgb*vec3(1.5,.92,.42)*tB*(.10+.75*bk)*cloudShade(vW.xz, uTime)*pow(dot(fogColor, vec3(.333)), 3.); }`) // helai tembus cahaya saat menghadap matahari
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = tR;')
@@ -141,7 +141,7 @@ export function buildTerrain(scene, tex, shared) {
       vec3 w = abs(normalize(vWN)); vec3 r = texture2D(rD, vW.zy*.012).rgb*w.x + texture2D(rD, vW.xy*.012).rgb*w.z + texture2D(rD, vW.xz*.012).rgb*w.y;
       float n = texture2D(uNoise, vW.xz*.002).g; float gr = smoothstep(.62,.80, w.y + (n-.5)*.35) * smoothstep(330.,120., vW.y);
       float det = dot(r, vec3(.33)); float sn = smoothstep(.50,.62, w.y+(n-.5)*.3+(det-.35)*.7)*smoothstep(250.,400., vW.y+(n-.5)*160.);
-      float l1 = texture2D(uNoise, vW.xz*.013).g, l2 = texture2D(uNoise, vW.xz*.041+.3).g; vec3 lereng = mix(vec3(.10,.095,.035), vec3(.27,.20,.085), smoothstep(.35,.65,n*.5+l1*.5))*(.45+1.1*smoothstep(.32,.68,l1*.5+l2*.5)); lereng = mix(lereng, vec3(.055,.045,.028), smoothstep(.58,.66,l2*.6+l1*.4)*.8); gr *= 1.-.55*smoothstep(.55,.70,l1*.6+n*.4);
+      float l1 = texture2D(uNoise, vW.xz*.013).g, l2 = texture2D(uNoise, vW.xz*.041+.3).g; vec3 lereng = mix(vec3(.10,.095,.035), vec3(.27,.20,.085), smoothstep(.25,.75,n*.5+l1*.5))*(.84+.32*smoothstep(.25,.75,l1*.5+l2*.5)); lereng = mix(lereng, vec3(.055,.045,.028), smoothstep(.56,.74,l2*.6+l1*.4)*.25); gr *= 1.-.25*smoothstep(.52,.76,l1*.6+n*.4);
       diffuseColor.rgb = mix(mix(r*r*vec3(1.35,1.18,1.25), lereng, gr), vec3(.78,.76,.84), sn);`);
   };
   const gunung = new THREE.Mesh(mg, mm); gunung.userData.latar = 9; scene.add(gunung);

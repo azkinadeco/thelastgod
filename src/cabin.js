@@ -1,4 +1,4 @@
-// Interior Cayman di prolog: bahan, jam digambar di kanvas, tangan Dioz di setir, lampu jalan menyapu kabin.
+// Interior Cayman di prolog: bahan, jam digambar di kanvas, tangan Zero di setir, lampu jalan menyapu kabin.
 // Ruang kabin: +X kiri pengemudi, +Z depan, nol = lantai di bawah pinggul. Grup diputar 180 derajat supaya menghadap -Z dunia.
 import * as THREE from 'three';
 import { Twist } from './motion.js';
@@ -38,7 +38,7 @@ export class Cabin {
     const c = cabin.scene; c.traverse((m) => { if (m.isMesh) { m.material = M[m.material.name] || m.material; m.castShadow = m.receiveShadow = !/gauge|screen|clock|mirror|icon|stitch/.test(m.material.name) && !m.material.isMeshBasicMaterial; m.frustumCulled = false; } }); G.add(c);
     const w = c.getObjectByName('wheel'); this.spin = new THREE.Group(); [...w.children].forEach((k) => this.spin.add(k)); w.add(this.spin);
     // badan pengemudi: kepala dan rambut disembunyikan karena kamera berada di matanya
-    this.man = salin(dioz.root); this.man.position.set(0, 0, 0); this.man.rotation.set(0, 0, 0); this.man.traverse((m) => { if (!m.isMesh) return; const h = m.material !== dioz.mats.d_body; if (h) m.visible = false; else { m.material = dioz.mats.d_body.clone(); m.material.onBeforeCompile = dioz.mats.d_body.onBeforeCompile; m.material.envMap = env; m.material.color.setScalar(.40); } m.frustumCulled = false; }); G.add(this.man);
+    this.man = salin(dioz.root); this.man.position.set(0, 0, 0); this.man.rotation.set(0, 0, 0); this.man.traverse((m) => { if (!m.isMesh) return; const h = dioz.zero ? !/Badan|Kaos|Jeans|Sepatu/.test(m.name) : m.material !== dioz.mats.d_body; if (h) m.visible = false; else { const a = m.material; m.visible = true; m.material = a.clone(); m.material.onBeforeCompile = a.onBeforeCompile; m.material.customProgramCacheKey = a.customProgramCacheKey; m.material.envMap = env; m.material.color.setScalar(.40); } m.frustumCulled = false; }); G.add(this.man);
     this.mix = new THREE.AnimationMixer(this.man); const cl = dioz.clips.find((a) => a.name === 'Drive'); this.act = this.mix.clipAction(cl); this.act.play(); this.act.paused = true; this.dur = cl.duration; { const B = {}, R = new Map(); this.man.traverse((b) => { if (b.isBone) { B[b.name] = b; R.set(b, dioz.rest?.[b.name] || b.quaternion.clone()); } }); this.tw = new Twist(B, R); }
     // kap dan sepatbor putih di luar kaca
     cayman.scene.traverse((m) => { if (m.isMesh && /c_body/.test(m.material.name)) { const o = new THREE.Mesh(m.geometry, outside); o.rotation.y = -Math.PI / 2; o.position.set(CX, .0, .14); o.frustumCulled = false; G.add(o); } });
