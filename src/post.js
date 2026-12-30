@@ -24,7 +24,7 @@ export class Post {
       vec2 d = (sun - v)*.86/${q.rayTaps}.; vec2 p = v + d*fract(52.98*fract(dot(gl_FragCoord.xy, vec2(.0671,.00584)))); vec3 c = vec3(0.); float w = 1.;
       for (int i=0;i<${q.rayTaps};i++){ vec4 s = AM(t, kt, p); vec2 e = (p-sun)*vec2(asp,1.); c += min(s.rgb, vec3(6.))*(1.-s.a)*exp(-dot(e,e)*9.)*w; w *= ${Math.pow(.12, 1 / q.rayTaps).toFixed(4)}; p += d; }
       gl_FragColor = vec4(c/${q.rayTaps}., 1.); }`, { t: T(), kt: K(), sun: px(), asp: { value: 1 } });
-    this.mOut = mk(`uniform sampler2D t, bl, ry; uniform vec4 kt, kb, kr; uniform vec2 px; uniform float time, rayK, fade, sharp, glitch;
+    this.mOut = mk(`uniform sampler2D t, bl, ry; uniform vec4 kt, kb, kr; uniform vec2 px; uniform float time, rayK, fade, sharp, glitch, sl;
       vec3 aces(vec3 x){ const mat3 a = mat3(.59719,.07600,.02840,.35458,.90834,.13383,.04823,.01566,.83777); const mat3 b = mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602);
         x = a*x; x = (x*(x+.0245786)-.000090537)/(x*(.983729*x+.4329510)+.238081); return clamp(b*x,0.,1.); }
       float h(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
@@ -45,13 +45,14 @@ export class Post {
           ${q.msaa ? '' : `float la = Lm(A), lb = Lm(B), lc = Lm(C), ld = Lm(D), lm = Lm(c), mn = min(lm, min(min(la,lb),min(lc,ld))), mx = max(lm, max(max(la,lb),max(lc,ld))); // tepi bergerigi dihaluskan searah garisnya (pengganti MSAA di Low)
           if (mx-mn > max(.035, mx*.13)){ vec2 d = vec2(ld-lc, la-lb); d = d/(length(d)+1e-4)*px; vec3 dk = .5*(S(u+d*.6)+S(u-d*.6)), jh = dk*.5+.25*(S(u+d*1.9)+S(u-d*1.9)); float lj = Lm(jh); c = lj < mn || lj > mx ? dk : jh; tj *= .35; }`}
           c = max(c + clamp(c-n, -.25*c-.01, .25*c+.01)*tj, 0.); }
+        if (sl > .01){ vec2 a = e*dot(e,e)*.16*sl; vec3 b = c; float jt = h(v*713.+fract(time)); for (int i = 0; i < 5; i++) b += S(u-a*(float(i)+jt)*.4); c = mix(c, b/6., smoothstep(.03,.22,dot(e,e))); } // waktu melambat: tepi layar tertarik ke tengah
         c = mix(c, AM(bl,kb,u).rgb, .115); c += AM(ry,kr,u).rgb*rayK*vec3(1.,.74,.52);
         c *= .74*expo; c *= 1. - dot(e,e)*.75;
         c = aces(c); float l = dot(c, vec3(.2126,.7152,.0722));
         c = mix(c, c*vec3(.93,.95,1.12)+vec3(.004,.002,.013), (1.-smoothstep(0.,.42,l))*.8);  // bayangan ke ungu
         c = mix(c, c*vec3(1.045,1.,.93), smoothstep(.35,.95,l)); c = mix(vec3(l), c, 1.16); c = mix(c, c*c*(3.-2.*c), .22);
-        c = pow(max(c,0.), vec3(1./2.2)); c += (h(v*917.+fract(time))-.5)*.022; gl_FragColor = vec4(c*fade, 1.); }`,
-    { t: T(), bl: T(), ry: T(), kt: K(), kb: K(), kr: K(), px: px(), time: { value: 0 }, rayK: { value: 0 }, fade: { value: 1 }, sharp: { value: q.sharp }, glitch: { value: 0 }, rain: { value: 0 }, wipe: { value: 0 }, asp: { value: 1 }, expo: { value: 1 } });
+        if (sl > .01){ float bi = smoothstep(.02,.30,c.b-max(c.r,c.g*.9)); c = mix(c, mix(vec3(l)*vec3(.80,.90,1.12), c, .42), sl*.8*(1.-bi)); c *= 1.-sl*(.10+1.05*dot(e,e)); c *= smoothstep(0.,.004, .5-abs(e.y)-.085*smoothstep(.62,1.,sl)); } c = pow(max(c,0.), vec3(1./2.2)); c += (h(v*917.+fract(time))-.5)*.022; gl_FragColor = vec4(c*fade, 1.); }`,
+    { t: T(), bl: T(), ry: T(), kt: K(), kb: K(), kr: K(), px: px(), time: { value: 0 }, rayK: { value: 0 }, fade: { value: 1 }, sharp: { value: q.sharp }, glitch: { value: 0 }, sl: { value: 0 }, rain: { value: 0 }, wipe: { value: 0 }, asp: { value: 1 }, expo: { value: 1 } });
     this._v = new THREE.Vector3();
   }
   size(w, h) { // memesan ruang penuh; hanya dipanggil saat ukuran jendela berubah

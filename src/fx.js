@@ -12,7 +12,7 @@ export class Trail { // pita dari pangkal ke ujung bilah
     this.m.frustumCulled = false; this.m.visible = false; scene.add(this.m);
   }
   update(dt, a, b, on) { // sampel per bingkai dihaluskan Catmull-Rom supaya busur tetap bulat di 30 fps
-    const H = this.h; for (const s of H) s.t -= dt * 5.2; while (H.length && H[H.length - 1].t <= 0) H.pop();
+    const H = this.h; for (const s of H) s.t -= dt * (this.laju || 5.2); while (H.length && H[H.length - 1].t <= 0) H.pop();
     if (on) { const s = H.length >= 14 ? H.pop() : { a: new THREE.Vector3(), b: new THREE.Vector3(), t: 1 }; s.a.copy(a); s.b.copy(b); s.t = 1; H.unshift(s); }
     const L = H.length; this.m.visible = L > 1; if (L < 2) return; const cr = (p, q, r, s, u) => .5 * (2 * q + (r - p) * u + (2 * p - 5 * q + 4 * r - s) * u * u + (3 * q - p - 3 * r + s) * u * u * u);
     for (let i = 0; i < this.n; i++) { const f = i / (this.n - 1) * (L - 1), k = Math.min(L - 2, Math.floor(f)), u = f - k, P = [H[Math.max(0, k - 1)], H[k], H[k + 1], H[Math.min(L - 1, k + 2)]]; for (const [o, n] of [[0, 'a'], [3, 'b']]) ['x', 'y', 'z'].forEach((c, d) => { this.pos[i * 6 + o + d] = cr(P[0][n][c], P[1][n][c], P[2][n][c], P[3][n][c], u); }); this.age[i * 2] = this.age[i * 2 + 1] = Math.max(0, H[k].t + (H[k + 1].t - H[k].t) * u); }
