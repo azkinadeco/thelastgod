@@ -8,6 +8,7 @@ export const damp = (k, dt) => 1 - Math.exp(-k * dt), wrap = (x) => Math.atan2(M
 const _dp = V(), _ds = V();
 export const arah = (b, o) => { b.matrixWorld.decompose(_dp, o, _ds); return o; }, letak = (b, o) => o.setFromMatrixPosition(b.matrixWorld);
 
+const irama = (o, t) => (o.h && t < o.h ? t + o.h * .52 * Math.sin(6.28318 * t / o.h) / 6.28318 : t); // cepat, tertahan, menyentak; tiba tepat waktu
 export class Motion {
   // sets: { nama: [[klip, ...] dari diam ke lari kencang] }
   constructor(root, clips, key, sets) {
@@ -18,15 +19,16 @@ export class Motion {
     let o = this.one.find((x) => x.n === n); if (o) { if (o.w > .5) this.one.splice(this.one.indexOf(o), 1); o = null; this.one = this.one.filter((x) => x.n !== n); } const ac = this.act[n]; if (!ac) { console.error('klip tidak ada', n); return null; }
     for (const x of this.one) { x.to = 0; x.f = fade; } this.lf = fade; this.lto = 0; o = { n, ac, w: fade ? 0 : 1, to: 1, f: fade, s: speed, t: from, m: this.M[n], dur: ac.getClip().duration }; this.one.push(o); if (!fade) { this.loco = 0; this.one = [o]; } this.cur = o; return o;
   }
+  ancang(h) { if (this.cur && h > .2) this.cur.h = h; } // saat pukulan mendarat di klip: ancang-ancang ditahan, lalu dilepas cepat
   release(fade = .22) { for (const x of this.one) { x.to = 0; x.f = fade; } this.lf = fade; this.lto = 1; this.cur = null; }
   done(m = .06) { return !this.cur || this.cur.t >= this.cur.dur - m; }
   step(dt, v, set = this.set, out) { // v = laju mendatar (m/dtk); out menerima gerak maju lokal (kiri, depan)
-    if (out) out.set(0, 0); this.set = set; for (const o of this.one) { const t0 = o.t; o.t = Math.min(o.dur, o.t + dt * o.s); o.w += Math.sign(o.to - o.w) * Math.min(Math.abs(o.to - o.w), dt / Math.max(.001, o.f)); const R = o.m?.root; if (out && R && o === this.cur) { const g = (t, i) => { const x = Math.min(R.length - 1.001, t / o.dur * (R.length - 1)), k = Math.floor(x); return R[k][i] + (R[k + 1][i] - R[k][i]) * (x - k); }; out.x += g(o.t, 0) - g(t0, 0); out.y += g(o.t, 1) - g(t0, 1); } }
+    if (out) out.set(0, 0); this.set = set; for (const o of this.one) { const t0 = o.t; o.t = Math.min(o.dur, o.t + dt * o.s); o.w += Math.sign(o.to - o.w) * Math.min(Math.abs(o.to - o.w), dt / Math.max(.001, o.f)); const R = o.m?.root; if (out && R && o === this.cur) { const g = (t, i) => { const x = Math.min(R.length - 1.001, t / o.dur * (R.length - 1)), k = Math.floor(x); return R[k][i] + (R[k + 1][i] - R[k][i]) * (x - k); }; const t1 = irama(o, o.t), t2 = irama(o, t0); out.x += g(t1, 0) - g(t2, 0); out.y += g(t1, 1) - g(t2, 1); } }
     this.one = this.one.filter((o) => o.w > .001 || o.to > 0); const L = this.lto ?? 1; this.loco += Math.sign(L - this.loco) * Math.min(Math.abs(L - this.loco), dt / Math.max(.001, this.lf || .2)); this.v += (v - this.v) * damp(12, dt);
     const W = this.w; for (const k in W) W[k] = 0; let len = 0, sum = 0; const ease = (x) => x * x * (3 - 2 * x);
     for (const s in this.sets) { const g = s === set ? 1 : 0; this.sw[s] += (g - this.sw[s]) * damp(9, dt); if (this.sw[s] < .004) { this.sw[s] = 0; continue; } const C = this.sets[s], sp = C.map((n) => this.M[n].spd); let i = 0; while (i < C.length - 2 && this.v > sp[i + 1]) i++; const k = C.length < 2 ? 0 : Math.max(0, Math.min(1, (this.v - sp[i]) / Math.max(.01, sp[i + 1] - sp[i]))), e2 = i === 0 ? ease(Math.min(1, k * 1.6)) : k; for (const [n, x] of C.length < 2 ? [[C[0], 1]] : [[C[i], 1 - e2], [C[i + 1], e2]]) { W[n] = (W[n] || 0) + x * this.sw[s]; const m = this.M[n]; if (m.spd > .2) { len += m.spd * m.dur * x * this.sw[s]; sum += x * this.sw[s]; } } }
-    const st = sum > .01 ? len / sum : 1.3; this.phase = (this.phase + this.v * dt / st) % 1; let tot = 0; const lw = ease(this.loco); for (const n in W) tot += W[n] * lw; for (const o of this.one) tot += ease(o.w); tot = tot || 1;
-    for (const n in this.act) { const x = this.act[n], o = this.one.find((y) => y.n === n), w = o ? ease(o.w) / tot : (W[n] || 0) * lw / tot; if (w < .0005) { if (x.enabled) x.enabled = false; continue; } x.enabled = true; x.setEffectiveWeight(w); const m = this.M[n], D = x.getClip().duration; if (o) x.time = Math.min(D - .0005, o.t); else if (m.spd > .2) x.time = ((this.phase + m.ph) % 1) * D; else x.time = (x.time + dt) % D; }
+    const st = sum > .01 ? len / sum : 1.3; this.phase = (this.phase + this.v * dt / st * (this.balik || 1) + 1) % 1; let tot = 0; const lw = ease(this.loco); for (const n in W) tot += W[n] * lw; for (const o of this.one) tot += ease(o.w); tot = tot || 1;
+    for (const n in this.act) { const x = this.act[n], o = this.one.find((y) => y.n === n), w = o ? ease(o.w) / tot : (W[n] || 0) * lw / tot; if (w < .0005) { if (x.enabled) x.enabled = false; continue; } x.enabled = true; x.setEffectiveWeight(w); const m = this.M[n], D = x.getClip().duration; if (o) x.time = Math.min(D - .0005, irama(o, o.t)); else if (m.spd > .2) x.time = ((this.phase + m.ph) % 1) * D; else x.time = (x.time + dt) % D; }
     // three.js tidak menulis ulang tulang bila nilai klip sama: kembalikan pose murni dulu supaya toleh/IK tidak menumpuk
     const { bn, bq, bp } = this; for (let i = 0; i < bn.length; i++) { bn[i].quaternion.copy(bq[i]); bn[i].position.copy(bp[i]); } this.mix.update(0); for (let i = 0; i < bn.length; i++) { bq[i].copy(bn[i].quaternion); bp[i].copy(bn[i].position); }
   }

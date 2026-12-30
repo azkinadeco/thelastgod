@@ -1,6 +1,7 @@
 // Efek pertarungan: jejak bilah, percikan, gelombang tanah, peluru, api tanah. Semua dikolam, tanpa alokasi saat bertarung.
 import * as THREE from 'three';
 import { height } from './terrain.js';
+import { Hantam } from './hantam.js';
 const ADD = { transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, side: THREE.DoubleSide };
 
 export class Trail { // pita dari pangkal ke ujung bilah
@@ -20,8 +21,8 @@ export class Trail { // pita dari pangkal ke ujung bilah
 }
 
 export class FX {
-  constructor(scene, dpH) {
-    this.scene = scene; const N = this.N = 420; this.i = 0; this.p = new Float32Array(N * 3); this.v = new Float32Array(N * 3); this.c = new Float32Array(N * 3); this.l = new Float32Array(N * 2); this.gr = new Float32Array(N);
+  constructor(scene, dpH, hemat) {
+    this.h = new Hantam(scene, dpH, hemat); this.scene = scene; const N = this.N = 420; this.i = 0; this.p = new Float32Array(N * 3); this.v = new Float32Array(N * 3); this.c = new Float32Array(N * 3); this.l = new Float32Array(N * 2); this.gr = new Float32Array(N);
     const g = this.g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(this.p, 3)); g.setAttribute('col', new THREE.BufferAttribute(this.c, 3)); g.setAttribute('life', new THREE.BufferAttribute(this.l, 2));
     this.pts = new THREE.Points(g, new THREE.ShaderMaterial({ ...ADD, uniforms: { uH: dpH }, vertexShader: 'attribute vec3 col; attribute vec2 life; varying vec3 vC; uniform float uH; void main(){ vC=col*life.x; vec4 m=viewMatrix*vec4(position,1.); gl_Position=projectionMatrix*m; gl_PointSize=life.x>0.?clamp(life.y*uH/-m.z,1.5,60.):0.; }', fragmentShader: 'varying vec3 vC; void main(){ float d=length(gl_PointCoord-.5)*2.; float k=max(0.,1.-d); gl_FragColor=vec4(vC*k*k,0.); }' })); this.pts.frustumCulled = false; scene.add(this.pts);
     // gelombang di tanah
@@ -36,13 +37,14 @@ export class FX {
   ring(p, R, rgb, d = .55, warn = false) { const o = this.rings.find((q) => !q.m.visible) || this.rings[0]; o.m.visible = true; o.t = 0; o.d = d; o.m.material.uniforms.warn.value = warn ? 1 : 0; o.m.material.uniforms.k.value = 0; o.m.material.uniforms.c.value.set(...rgb); o.m.position.copy(p); o.m.scale.set(R, 1, R); const a = o.m.geometry.attributes.position; for (let i = 0; i < a.count; i++) a.setY(i, height(p.x + a.getX(i) * R, p.z + a.getZ(i) * R) - p.y + .16); a.needsUpdate = true; return o; }
   bolt(from, to, sp, foe, { rgb = [1, .5, .2], size = 1, fat = 1, grav = 0 } = {}) { /* grav > 0: melambung */ const b = this.bolts.find((q) => !q.m.visible); if (!b) return; b.m.visible = true; b.m.position.copy(from); b.v.subVectors(to, from).normalize().multiplyScalar(sp); b.m.lookAt(b.m.position.x + b.v.x, b.m.position.y + b.v.y, b.m.position.z + b.v.z); b.t = 3; b.foe = foe; b.rgb = rgb; b.grav = grav; if (grav) { const d = Math.hypot(to.x - from.x, to.z - from.z), T = d / sp; b.v.set((to.x - from.x) / T, (to.y - from.y) / T + grav * T / 2, (to.z - from.z) / T); } b.m.material.color.setRGB(rgb[0] * 3.4 + .15, rgb[1] * 3.4 + .15, rgb[2] * 3.4 + .15); b.m.scale.set(size * fat, size * fat, size); return b; }
   update(dt, onBolt) {
+    this.h.update(dt);
     for (let i = 0; i < this.N; i++) { if (this.l[i * 2] <= 0) continue; const k = i * 3; this.l[i * 2] = Math.max(0, this.l[i * 2] - dt * this.dec[i]); this.v[k + 1] -= this.gr[i] * dt; const f = Math.exp(-dt * 1.8); for (let j = 0; j < 3; j++) { this.v[k + j] *= f; this.p[k + j] += this.v[k + j] * dt; } }
     for (const n of ['position', 'col', 'life']) this.g.attributes[n].needsUpdate = true;
     for (const o of this.rings) if (o.m.visible) { o.t = Math.min(1, o.t + dt / o.d); const warn = o.m.material.uniforms.warn.value; o.m.material.uniforms.k.value = warn ? o.t : 1 - (1 - o.t) ** 2.4; if (o.t >= 1) o.m.visible = false; }
     for (const b of this.bolts) if (b.m.visible) { b.v.y -= b.grav * dt; b.m.position.addScaledVector(b.v, dt); b.t -= dt; const p = b.m.position, c = b.rgb; if (b.grav) b.m.lookAt(p.x + b.v.x, p.y + b.v.y, p.z + b.v.z); this.one(p.x, p.y, p.z, 0, .2, 0, c[0] * 2.4, c[1] * 2.4, c[2] * 2.4, .07, .34, 0); if (b.t < 0 || p.y < height(p.x, p.z) || onBolt?.(b)) { b.m.visible = false; this.burst(p, 12, 3, c.map((x) => x * 3), .06, .4); if (b.grav) this.ring(p, 1.2, c.map((x) => x * 2.4), .4); } }
     this.light.intensity *= Math.exp(-dt * 11);
   }
-  clear() { this.l.fill(0); for (const o of [...this.rings, ...this.bolts]) o.m.visible = false; }
+  clear() { this.h.clear(); this.l.fill(0); for (const o of [...this.rings, ...this.bolts]) o.m.visible = false; }
 }
 
 export class Petals { // kelopak merah beterbangan mengitari kamera
