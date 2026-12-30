@@ -102,7 +102,7 @@ export async function buildSky(scene, renderer, load) {
         float br = 1.; for (int i=0;i<7;i++){ float k=float(i), s0=.12+.11*k, dir=h1(k+5.)>.5?1.:-1., L=.05+.10*h1(k+8.);
           float bx=(ax-(.20*(s0-.5)))*dir, by=el-(.17+.40*s0); float y0=bx*(h1(k+11.)-.35)*1.4+.006*(n1(bx*160.+k)-.5);
           float bw=.0022*(1.-bx/L); if (bx>0. && bx<L) br=min(br, abs(by-y0)/max(bw,1e-4)); }
-        float inR = step(.001,s)*step(s,.999);
+        float inR = step(.001,s)*step(s,.999)*step(.0005,rift);
         float near = exp(-dist*17.)*inR*sin(3.14159*s);
         // pergeseran kotak-kotak di sekitar retakan
         float blk = floor(el*95.); float jit = step(.72, h1(blk + floor(time*1.7)*7.)) * near;
@@ -110,7 +110,7 @@ export async function buildSky(scene, renderer, load) {
         vec3 c = samp(sd);
         c = mix(hazeColor(d), c, smoothstep(-.005, .075, d.y));
         float core = smoothstep(wid, wid-.0015, dist)*inR;
-        float rim = max(smoothstep(wid+.0028, wid, dist)*inR*(1.-core), smoothstep(1.,.2,br)*(1.-core)*.55);
+        float rim = max(smoothstep(wid+.0028, wid, dist)*inR*(1.-core), smoothstep(1.,.2,br)*(1.-core)*.55*step(.0005,rift));
         float stars = step(.9965, h1(floor(az*900.)+floor(el*900.)*57.));
         vec3 deep = vec3(.012,.004,.03) + vec3(.22,.05,.42)*pow(n1(ax*60.+el*35.)*n1(el*80.-ax*30.+time*.05),2.)*2.; c = mix(c, deep+stars*vec3(1.5,1.2,2.), core);
         c += rim*vec3(2.6,1.1,4.2)*(.8+.2*sin(time*2.+s*20.)) + near*vec3(.10,.03,.20)*(.8+.2*sin(time*.9));

@@ -33,7 +33,7 @@ export class Motion {
 }
 
 // dua tulang: letakkan ujung (kaki) di titik T dunia, lutut tetap searah semula
-const setWorld = (bone, qw) => { arah(bone.parent, q3).invert(); bone.quaternion.copy(q3.multiply(qw)); bone.updateWorldMatrix(false, true); };
+export const setWorld = (bone, qw) => { arah(bone.parent, q3).invert(); bone.quaternion.copy(q3.multiply(qw)); bone.updateWorldMatrix(false, true); };
 export function limb(A, B, C, T) {
   C.updateWorldMatrix(true, false); letak(A, a); letak(B, b); letak(C, c); const l1 = a.distanceTo(b), l2 = b.distanceTo(c), L = Math.min(a.distanceTo(T), (l1 + l2) * .9985); d.subVectors(T, a).normalize(); const x = (l1 * l1 - l2 * l2 + L * L) / (2 * L), h = Math.sqrt(Math.max(0, l1 * l1 - x * x)); e.subVectors(b, a); e.addScaledVector(d, -e.dot(d)); if (e.lengthSq() < 1e-6) return; e.normalize().multiplyScalar(h).addScaledVector(d, x).add(a); // lutut baru
   arah(C, q2); const keep = q2.clone(); q.setFromUnitVectors(b.clone().sub(a).normalize(), e.clone().sub(a).normalize()); arah(A, q2); setWorld(A, q.multiply(q2)); letak(B, b); letak(C, c); q.setFromUnitVectors(c.sub(b).normalize(), d.copy(T).sub(b).normalize()); arah(B, q2); setWorld(B, q.multiply(q2)); setWorld(C, keep);
