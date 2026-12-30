@@ -4,7 +4,7 @@ import { Padang, NAMA, K_MAKAM } from './padang.js';
 import { baca, intip, pelan, laju as jamLaju } from './tempo.js';
 import * as THREE from 'three';
 import { pasang, ringankan, satukan, rinci } from './rinci.js';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; import { banding } from './urut.js'; import { saringAlam, pasangBayangAlam } from './alam.js'; import { bayangHemat } from './bayang.js'; import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { buildSky, followSun, SUN_SKY, SUN_XZ, time, rift } from './atmosphere.js';
 import { buildTerrain, dataTexture, noiseTexture, height } from './terrain.js';
 import { buildGrass } from './grass.js';
@@ -55,7 +55,7 @@ document.querySelectorAll('[data-q]').forEach((b) => { b.classList.toggle('on', 
 
 const renderer = new THREE.WebGLRenderer({ canvas: $('#c'), antialias: false, powerPreference: 'high-performance' });
 renderer.setClearColor(0, 0); renderer.toneMapping = THREE.NoToneMapping; renderer.outputColorSpace = THREE.LinearSRGBColorSpace; // tonemap dikerjakan Post
-renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.info.autoReset = false;
+renderer.setOpaqueSort(banding); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.info.autoReset = false;
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(52, 1, .08, 4200), post = new Post(renderer, q);
 let dustH, scale = 1;
 function resize() {
@@ -294,7 +294,7 @@ function govern(dt) {
 function draw(dt) {
   if (mode === 'drive') { if (pro.update(dt, keys, post.w / post.h, post)) { lahir(); return; } renderer.info.reset(); post.render(pro.scene, pro.cam, NOSUN, time.value); return; }
   carTick(time.value); const u = grass.uniforms.uPlayer.value; if (mode === 'play') u.copy(player.pos); else if (mode[0] === 'b') u.copy(bab.pos); else u.y = -99;
-  if (level === 'low') { renderer.shadowMap.autoUpdate = false; if (++ganjil & 1) renderer.shadowMap.needsUpdate = true; } camera.updateMatrixWorld(); nihil.ikut(); followSun(sun, camera); grass.update(camera, 2 * Math.tan(camera.fov * Math.PI / 360) / post.h);
+  if (level === 'low') { renderer.shadowMap.autoUpdate = false; if (++ganjil & 1) renderer.shadowMap.needsUpdate = true; } camera.updateMatrixWorld(); nihil.ikut(); followSun(sun, camera); saringAlam(camera, sun); grass.update(camera, 2 * Math.tan(camera.fov * Math.PI / 360) / post.h);
   const g = post.mOut.uniforms.glitch; g.value = Math.max(0, g.value - dt * 1.4);
   renderer.info.reset(); post.render(scene, camera, SUN_SKY, time.value);
 }
@@ -328,7 +328,7 @@ addEventListener('keydown', (e) => { if (e.code !== 'Escape' && e.code !== 'KeyP
   const [grassD, grassN, mudD, mudN, rockD, rockN, barkD, barkN, dzB, dzBN, dzH, dzHN, cayman, cabin, dioz, leaf, car, trees, rocks, boulder, face, trunk, nih, sn, hairT, gumi, queen, svor, ygg, aza, knight, extra] = await Promise.all([
     tx('leafy_grass_diff.jpg', 1), tx('leafy_grass_nor.jpg'), tx('brown_mud_leaves_01_diff.jpg', 1), tx('brown_mud_leaves_01_nor.jpg'), tx('rock_face_03_diff.jpg', 1), tx('rock_face_03_nor.jpg'), tx('bark_brown_02_diff.jpg', 1), tx('bark_brown_02_nor.jpg'),
     tx('dioz_body.jpg', 1), tx('dioz_body_n.jpg'), tx('dioz_head.jpg', 1), tx('dioz_head_n.jpg'), gl('cayman'), gl('cabin'), gl('dioz'), tx('leaf.png', 1, false), gl('car'), gl('trees'), gl('rock_moss_set_01'), gl('boulder_01'), gl('rock_face_01'), gl('dead_tree_trunk_02'), gl('nihil'), buildSky(scene, renderer, load), tx('hair.png', 1, false), ...['gumi', 'queen', 'svor', 'ygg'].map((n) => loadFoe(n, { gl, tx })), Promise.all([gl('azazela'), gl('aza_anim')]).then(([g, an]) => ({ g, an })), loadFoe('knight', { gl, tx }), loadExtra({ gl, tx })]);
-  sun = sn; const c = sun.shadow.camera; c.left = c.bottom = -q.shR; c.right = c.top = q.shR; c.near = 1; c.far = 320; c.updateProjectionMatrix(); sun.shadow.mapSize.set(q.shadow, q.shadow);
+  sun = sn; const c = sun.shadow.camera; c.left = c.bottom = -q.shR; c.right = c.top = q.shR; c.near = 1; c.far = 320; c.updateProjectionMatrix(); sun.shadow.mapSize.set(q.shadow, q.shadow); pasangBayangAlam(renderer, sun); if (level === 'low') bayangHemat(renderer, sun);
   leaf.flipY = false; for (const t of [hairT, dzB, dzBN, dzH, dzHN]) t.flipY = false; // UV dari glTF
   const shared = { data: { value: dataTexture() }, noise: { value: noiseTexture() } };
   buildTerrain(scene, { grassD, grassN, mudD, mudN, rockD, rockN }, shared); grass = buildGrass(scene, shared, q);

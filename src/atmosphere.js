@@ -29,6 +29,20 @@ float hazeAmount(float dist, float y0, float dy){
   return 1. - exp(-low - .00022 * dist);
 }`;
 
+// Hitungan cahaya hemat, hasil gambar sama: lampu yang mati atau di luar jangkauan dilewati, dan bahan bertanda kasar() (tanah, batu, kayu) memakai cahaya langit rata-rata
+// yang sudah dihitung (pada kekasaran 1 arah pantulannya memang sama persis dengan arah permukaan)
+export const kasar = (m) => { (m.defines ??= {}).KASAR = ''; return m; };
+const BENDERA = new URLSearchParams(location.search);
+if (!BENDERA.has('cahayalama')) {
+  const C = THREE.ShaderChunk; if (!BENDERA.has('lampulama')) { const RE = 'RE_Direct( directLight, geometryPosition', k = C.lights_fragment_begin.split(RE); if (k.length !== 4) console.warn('potongan cahaya Three berubah'); else C.lights_fragment_begin = k[0] + 'if ( directLight.visible ) ' + RE + k[1] + 'if ( directLight.visible ) ' + RE + k[2] + RE + k[3]; }
+  C.lights_fragment_maps = C.lights_fragment_maps.replace('radiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );', `
+    #ifdef KASAR
+      radiance += iblIrradiance * RECIPROCAL_PI;
+    #else
+      radiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );
+    #endif`);
+}
+
 // Ganti kabut bawaan Three untuk semua material
 THREE.ShaderChunk.fog_pars_vertex = '#ifdef USE_FOG\n varying vec3 vFogV;\n#endif';
 THREE.ShaderChunk.fog_vertex = '#ifdef USE_FOG\n vFogV = mvPosition.xyz;\n#endif';

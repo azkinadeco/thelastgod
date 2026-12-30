@@ -1,6 +1,7 @@
 // Bahan dan perilaku bersama semua tokoh manusia: kulit, rambut kartu, wajah (kedip, ekspresi, bicara), rantai rambut/ekor.
 import * as THREE from 'three';
 import { time } from './atmosphere.js';
+import { arah, letak } from './motion.js';
 
 export const skin = (m, amt) => { m.onBeforeCompile = (s) => { // cahaya merembes merah di tepi bayangan
   s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
@@ -49,12 +50,12 @@ const _p = new THREE.Vector3(), _q = new THREE.Quaternion(), _q2 = new THREE.Qua
 export class Chain {
   constructor(bones, { stiff = 60, damp = 6, grav = 3, len = .12, wind = .6, ball = null } = {}) { this.b = bones; this.o = { stiff, damp, grav, len, wind, ball }; this.rest = bones.map((b) => b.quaternion.clone()); this.x = bones.map(() => new THREE.Vector3()); this.px = bones.map(() => new THREE.Vector3()); this.ax = bones.map((b, i) => (bones[i + 1] ? bones[i + 1].position.clone() : b.userData.tip || new THREE.Vector3(0, len, 0))); this.on = false; }
   update(dt) { // panggil setelah pose tubuh ditulis dan matriks dunia mutakhir
-    if (dt <= 0) return; dt = Math.min(dt, .034); const { stiff, damp, grav, wind, ball } = this.o, T = time.value; if (ball) ball.bone.getWorldPosition(_w).add(ball.off);
-    for (let i = 0; i < this.b.length; i++) { const b = this.b[i], L = this.ax[i].length() * b.getWorldScale(_b).x; b.quaternion.copy(this.rest[i]); b.updateWorldMatrix(false, false); const want = b.localToWorld(_a.copy(this.ax[i])), o = b.getWorldPosition(_p), x = this.x[i], pv = this.px[i];
+    if (dt <= 0) return; dt = Math.min(dt, .034); const { stiff, damp, grav, wind, ball } = this.o, T = time.value; if (ball) ball.bone.getWorldPosition(_w).add(ball.off); this.b[0].parent.updateWorldMatrix(true, false);
+    for (let i = 0; i < this.b.length; i++) { const b = this.b[i], E = b.matrixWorld.elements; b.quaternion.copy(this.rest[i]); b.updateWorldMatrix(false, false); const L = this.ax[i].length() * Math.hypot(E[0], E[1], E[2]), want = _a.copy(this.ax[i]).applyMatrix4(b.matrixWorld), o = letak(b, _p), x = this.x[i], pv = this.px[i];
       if (!this.on) { x.copy(want); pv.copy(want); } _b.copy(x).sub(pv).multiplyScalar(Math.exp(-damp * dt)); pv.copy(x); x.add(_b); const k = 1 - Math.exp(-stiff * dt * dt * 6); x.lerp(want, k); x.y -= grav * dt * dt; x.x += Math.sin(T * 1.9 + o.x + i * .7) * wind * dt * dt; x.z += Math.cos(T * 1.5 + o.z + i * .9) * wind * dt * dt;
       const G = this.o.gaya; if (G) { const m = dt * dt * (.35 + .28 * i), g = this.o.getar, f = this.sudut || 0; x.x += (G.x + Math.sin(T * 8.5 + f * 1.1 - i * 1.1) * g) * m; x.y += (G.y + Math.sin(T * 10 + f * 1.3 - i * 1.2) * g) * m; x.z += (G.z + Math.cos(T * 7.6 + f * 1.1 - i * 1.0) * g) * m; if (x.y < this.o.lantai) x.y = this.o.lantai; }
       if (ball) { const d = x.distanceTo(_w); if (d < ball.r) x.sub(_w).multiplyScalar(ball.r / Math.max(d, 1e-4)).add(_w); } x.sub(o).setLength(L).add(o); if (x.distanceToSquared(want) > L * L * 3.2) x.lerp(want, .3);
-      _a.copy(want).sub(o).normalize(); _b.copy(x).sub(o).normalize(); _q.setFromUnitVectors(_a, _b); b.getWorldQuaternion(_q2); _q.multiply(_q2); b.parent.getWorldQuaternion(_q2).invert(); b.quaternion.copy(_q2.multiply(_q)); b.updateWorldMatrix(false, i === this.b.length - 1); }
+      _a.copy(want).sub(o).normalize(); _b.copy(x).sub(o).normalize(); _q.setFromUnitVectors(_a, _b); arah(b, _q2); _q.multiply(_q2); arah(b.parent, _q2).invert(); b.quaternion.copy(_q2.multiply(_q)); b.updateWorldMatrix(false, i === this.b.length - 1); }
     this.on = true;
   }
 }

@@ -4,6 +4,10 @@ import MOVES from './moves.json';
 const V = () => new THREE.Vector3(), a = V(), b = V(), c = V(), d = V(), e = V(), q = new THREE.Quaternion(), q2 = new THREE.Quaternion(), q3 = new THREE.Quaternion();
 export const damp = (k, dt) => 1 - Math.exp(-k * dt), wrap = (x) => Math.atan2(Math.sin(x), Math.cos(x));
 
+// baca posisi/arah dunia dari matriks yang SUDAH mutakhir (getWorld* bawaan Three menghitung ulang semua induk tiap dipanggil)
+const _dp = V(), _ds = V();
+export const arah = (b, o) => { b.matrixWorld.decompose(_dp, o, _ds); return o; }, letak = (b, o) => o.setFromMatrixPosition(b.matrixWorld);
+
 export class Motion {
   // sets: { nama: [[klip, ...] dari diam ke lari kencang] }
   constructor(root, clips, key, sets) {
@@ -29,24 +33,24 @@ export class Motion {
 }
 
 // dua tulang: letakkan ujung (kaki) di titik T dunia, lutut tetap searah semula
-const setWorld = (bone, qw) => { bone.parent.getWorldQuaternion(q3).invert(); bone.quaternion.copy(q3.multiply(qw)); bone.updateWorldMatrix(false, true); };
+const setWorld = (bone, qw) => { arah(bone.parent, q3).invert(); bone.quaternion.copy(q3.multiply(qw)); bone.updateWorldMatrix(false, true); };
 export function limb(A, B, C, T) {
-  A.getWorldPosition(a); B.getWorldPosition(b); C.getWorldPosition(c); const l1 = a.distanceTo(b), l2 = b.distanceTo(c), L = Math.min(a.distanceTo(T), (l1 + l2) * .9985); d.subVectors(T, a).normalize(); const x = (l1 * l1 - l2 * l2 + L * L) / (2 * L), h = Math.sqrt(Math.max(0, l1 * l1 - x * x)); e.subVectors(b, a); e.addScaledVector(d, -e.dot(d)); if (e.lengthSq() < 1e-6) return; e.normalize().multiplyScalar(h).addScaledVector(d, x).add(a); // lutut baru
-  C.getWorldQuaternion(q2); const keep = q2.clone(); q.setFromUnitVectors(b.clone().sub(a).normalize(), e.clone().sub(a).normalize()); A.getWorldQuaternion(q2); setWorld(A, q.multiply(q2)); B.getWorldPosition(b); C.getWorldPosition(c); q.setFromUnitVectors(c.sub(b).normalize(), d.copy(T).sub(b).normalize()); B.getWorldQuaternion(q2); setWorld(B, q.multiply(q2)); setWorld(C, keep);
+  C.updateWorldMatrix(true, false); letak(A, a); letak(B, b); letak(C, c); const l1 = a.distanceTo(b), l2 = b.distanceTo(c), L = Math.min(a.distanceTo(T), (l1 + l2) * .9985); d.subVectors(T, a).normalize(); const x = (l1 * l1 - l2 * l2 + L * L) / (2 * L), h = Math.sqrt(Math.max(0, l1 * l1 - x * x)); e.subVectors(b, a); e.addScaledVector(d, -e.dot(d)); if (e.lengthSq() < 1e-6) return; e.normalize().multiplyScalar(h).addScaledVector(d, x).add(a); // lutut baru
+  arah(C, q2); const keep = q2.clone(); q.setFromUnitVectors(b.clone().sub(a).normalize(), e.clone().sub(a).normalize()); arah(A, q2); setWorld(A, q.multiply(q2)); letak(B, b); letak(C, c); q.setFromUnitVectors(c.sub(b).normalize(), d.copy(T).sub(b).normalize()); arah(B, q2); setWorld(B, q.multiply(q2)); setWorld(C, keep);
 }
 export class Feet { // telapak mengikuti tanah miring, pinggul turun menyesuaikan
   constructor(bones, ground) { this.b = bones; this.g = ground; this.o = { L: 0, R: 0 }; this.hip = 0; this.up = V(); }
   apply(dt, y0, k = 1, scale = 1) {
     const B = this.b; if (!B.FootL) return; const w = {}; for (const h of ['L', 'R']) { const p = B['Foot' + h].getWorldPosition(V()); w[h] = p; const off = (this.g(p.x, p.z) - y0) * k; this.o[h] += (Math.max(-.35, Math.min(.35, off)) - this.o[h]) * damp(20, dt); } const lo = Math.min(this.o.L, this.o.R, 0); this.hip += (lo - this.hip) * damp(12, dt);
     if (Math.abs(this.hip) + Math.abs(this.o.L) + Math.abs(this.o.R) < .006) return; B.Hips.position.addScaledVector(this.up.set(0, 1, 0).applyQuaternion(B.Hips.parent.getWorldQuaternion(q).invert()), this.hip / scale); B.Hips.updateWorldMatrix(false, true);
-    for (const h of ['L', 'R']) { w[h].y += this.o[h]; const f = B['Foot' + h]; limb(B['Thigh' + h], B['Calf' + h], f, w[h]); const G = this.g, s = .14, nx = (G(w[h].x - s, w[h].z) - G(w[h].x + s, w[h].z)) / (2 * s), nz = (G(w[h].x, w[h].z - s) - G(w[h].x, w[h].z + s)) / (2 * s), hi = Math.max(0, 1 - Math.max(0, w[h].y - y0 - .12 * scale - this.o[h]) * 7); a.set(nx * .8 * hi, 1, nz * .8 * hi).normalize(); q.setFromUnitVectors(b.set(0, 1, 0), a); f.getWorldQuaternion(q2); setWorld(f, q.multiply(q2)); }
+    for (const h of ['L', 'R']) { w[h].y += this.o[h]; const f = B['Foot' + h]; limb(B['Thigh' + h], B['Calf' + h], f, w[h]); const G = this.g, s = .14, nx = (G(w[h].x - s, w[h].z) - G(w[h].x + s, w[h].z)) / (2 * s), nz = (G(w[h].x, w[h].z - s) - G(w[h].x, w[h].z + s)) / (2 * s), hi = Math.max(0, 1 - Math.max(0, w[h].y - y0 - .12 * scale - this.o[h]) * 7); a.set(nx * .8 * hi, 1, nz * .8 * hi).normalize(); q.setFromUnitVectors(b.set(0, 1, 0), a); arah(f, q2); setWorld(f, q.multiply(q2)); }
   }
 }
 export class Gaze { // kepala dan dada menoleh ke sasaran, dibatasi dan dihaluskan
   constructor(bones, max = 1.15) { this.b = bones; let r = bones.Head; while (r.parent) r = r.parent; r.updateMatrixWorld(true); this.fw = V().set(0, 0, 1).applyQuaternion(bones.Head.getWorldQuaternion(new THREE.Quaternion()).invert()); this.y = 0; this.p = 0; this.max = max; }
   apply(dt, face, tgt, amt = 1, rate = 7) {
-    const H = this.b.Head; H.getWorldPosition(a); let y = 0, p = 0; if (tgt) { b.subVectors(tgt, a); y = wrap(Math.atan2(b.x, b.z) - face); p = Math.atan2(b.y, Math.hypot(b.x, b.z)); if (Math.abs(y) > 2.2) y = p = 0; y = Math.max(-this.max, Math.min(this.max, y)); p = Math.max(-.5, Math.min(.45, p)); c.copy(this.fw).applyQuaternion(H.getWorldQuaternion(q)); const hy = wrap(Math.atan2(c.x, c.z) - face), hp = Math.atan2(c.y, Math.hypot(c.x, c.z)); y = Math.max(-1.35, Math.min(1.35, wrap(y - hy))); p = Math.max(-.7, Math.min(.7, p - hp)) * .8; } // koreksi dari arah kepala yang sebenarnya di klip this.y += (y * amt - this.y) * damp(rate, dt); this.p += (p * amt - this.p) * damp(rate, dt); if (Math.abs(this.y) + Math.abs(this.p) < .01) return;
-    for (const [n, k] of [['Spine2', .22], ['Neck', .33], ['Head', .45]]) { const B = this.b[n]; if (!B) continue; q.setFromAxisAngle(b.set(0, 1, 0), this.y * k); q2.setFromAxisAngle(b.set(Math.cos(face + this.y * .5), 0, -Math.sin(face + this.y * .5)), -this.p * k); q.premultiply(q2); B.getWorldQuaternion(q2); setWorld(B, q.multiply(q2)); }
+    const H = this.b.Head; H.getWorldPosition(a); let y = 0, p = 0; if (tgt) { b.subVectors(tgt, a); y = wrap(Math.atan2(b.x, b.z) - face); p = Math.atan2(b.y, Math.hypot(b.x, b.z)); if (Math.abs(y) > 2.2) y = p = 0; y = Math.max(-this.max, Math.min(this.max, y)); p = Math.max(-.5, Math.min(.45, p)); c.copy(this.fw).applyQuaternion(arah(H, q)); const hy = wrap(Math.atan2(c.x, c.z) - face), hp = Math.atan2(c.y, Math.hypot(c.x, c.z)); y = Math.max(-1.35, Math.min(1.35, wrap(y - hy))); p = Math.max(-.7, Math.min(.7, p - hp)) * .8; } // koreksi dari arah kepala yang sebenarnya di klip this.y += (y * amt - this.y) * damp(rate, dt); this.p += (p * amt - this.p) * damp(rate, dt); if (Math.abs(this.y) + Math.abs(this.p) < .01) return;
+    for (const [n, k] of [['Spine2', .22], ['Neck', .33], ['Head', .45]]) { const B = this.b[n]; if (!B) continue; q.setFromAxisAngle(b.set(0, 1, 0), this.y * k); q2.setFromAxisAngle(b.set(Math.cos(face + this.y * .5), 0, -Math.sin(face + this.y * .5)), -this.p * k); q.premultiply(q2); arah(B, q2); setWorld(B, q.multiply(q2)); }
   }
 }
 export function tilt(bone, axis, ang) { if (Math.abs(ang) < .002) return; q.setFromAxisAngle(axis, ang); bone.getWorldQuaternion(q2); setWorld(bone, q.multiply(q2)); } // miringkan satu tulang di ruang dunia

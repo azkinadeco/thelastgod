@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { time } from './atmosphere.js';
 import { height } from './terrain.js';
-import { Motion, Feet, Gaze, Twist, Flow, restOf } from './motion.js';
+import { Motion, Feet, Gaze, Twist, Flow, restOf, arah } from './motion.js';
 import { fx } from './foes.js';
 
 const V = () => new THREE.Vector3(), Q = () => new THREE.Quaternion(), q = Q(), q2 = Q(), v = V(), w = V(), CC = 'CC_Base_';
@@ -48,7 +48,7 @@ export class Azazela {
   pose(dt, pos, face, spd, look, y0 = pos.y) {
     const D = this.drv, N = this.root, sp = spd / this.k; this.m.step(dt, sp); this.flow.apply(dt, this.m.cur ? .8 : 0); this.ubah?.(); D.position.set(pos.x, y0, pos.z); D.rotation.set(0, face, 0); D.updateMatrixWorld(true); this.gaze.apply(dt, face, look, 1); if (this.footOn) this.feet.apply(dt, y0, 1); D.updateMatrixWorld(true);
     N.position.copy(D.position); N.quaternion.copy(D.quaternion); N.updateMatrixWorld(true); const W = this.W ||= new Map();
-    for (const [b, l] of this.list) { const pw = W.get(b.parent) || b.parent.getWorldQuaternion(q2); let o = W.get(b); if (!o) W.set(b, o = Q()); if (l) { l.d.getWorldQuaternion(o).multiply(l.c); b.quaternion.copy(q.copy(pw).invert().multiply(o)); } else o.copy(pw).multiply(b.quaternion); }
+    for (const [b, l] of this.list) { const pw = W.get(b.parent) || arah(b.parent, q2); let o = W.get(b); if (!o) W.set(b, o = Q()); if (l) { arah(l.d, o).multiply(l.c); b.quaternion.copy(q.copy(pw).invert().multiply(o)); } else o.copy(pw).multiply(b.quaternion); }
     // pinggul: tinggi diam aset + gerak pinggul kerangka gerak, dikali perbandingan panjang kaki
     this.db.Hips.getWorldPosition(v); D.worldToLocal(v).sub(this.h0).multiplyScalar(this.k).add(this.n0); N.localToWorld(v); this.hip.parent.updateWorldMatrix(true, false); this.hip.position.copy(this.hip.parent.worldToLocal(v)); this.tw.apply();
     const s = this.sway ||= V(), f = this.f0 ?? face; this.f0 = face; const turn = Math.atan2(Math.sin(face - f), Math.cos(face - f)) / Math.max(dt, .001); w.set(Math.max(-.12, Math.min(.12, -turn * .018)), 0, -Math.min(.12, spd * .022)); s.lerp(w, 1 - Math.exp(-dt * 5)); this.U.uSway.value.copy(s); this.face.update(dt); N.updateMatrixWorld(true);

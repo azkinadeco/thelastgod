@@ -1,6 +1,7 @@
 // Mobil Dioz, pohon, batu, menara perak, benang langit, debu cahaya.
 import * as THREE from 'three';
-import { SUN, SUN_XZ, time } from './atmosphere.js';
+import { daftarAlam } from './alam.js';
+import { SUN, SUN_XZ, time, kasar } from './atmosphere.js';
 import { dressCayman, flicker } from './cayman.js';
 import { height, slope, noise, fbm, skidMask, CAR_YAW, atHome } from './terrain.js';
 
@@ -10,9 +11,9 @@ let seed = 5; const rnd = () => (seed = (seed * 48271) % 2147483647) / 214748364
 
 function instanced(scene, geo, mat, list, opt = {}) {
   if (!list.length) return null;
-  const m = new THREE.InstancedMesh(geo, mat, list.length); list.forEach((x, i) => m.setMatrixAt(i, x));
+  if (mat.roughness >= .7 && !mat.metalnessMap) kasar(mat); const m = new THREE.InstancedMesh(geo, mat, list.length); list.forEach((x, i) => m.setMatrixAt(i, x));
   m.castShadow = opt.cast !== false; m.receiveShadow = true; if (opt.depth) m.customDepthMaterial = opt.depth;
-  m.computeBoundingSphere(); m.matrixAutoUpdate = false; scene.add(m); return m;
+  m.computeBoundingSphere(); m.matrixAutoUpdate = false; scene.add(m); return daftarAlam(m, scene);
 }
 const place = (x, y, z, ry, s, rx = 0, rz = 0) => new THREE.Matrix4().compose(P.set(x, y, z), Q.setFromEuler(E.set(rx, ry, rz, 'YXZ')), S.setScalar(s));
 const nodes = (g) => { const o = {}; g.scene.updateMatrixWorld(true); g.scene.traverse((m) => { if (m.isMesh) { o[m.name] = m; m.geometry.applyMatrix4(m.matrixWorld); } }); return o; };

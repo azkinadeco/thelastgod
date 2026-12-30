@@ -1,7 +1,7 @@
 // Medan lembah + pegunungan jauh. Satu tekstur data (tinggi, normal, kepadatan rumput) dipakai bersama rumput.
 import { tanah } from './rinci.js';
 import * as THREE from 'three';
-import { SUN_XZ, time } from './atmosphere.js';
+import { SUN_XZ, time, kasar } from './atmosphere.js';
 
 export const SIZE = 640, N = 321, CELL = SIZE / (N - 1);
 const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -84,7 +84,7 @@ export function buildTerrain(scene, tex, shared) {
     const v = new THREE.Vector3(-(at(i + 1, j) - at(i - 1, j)), 2 * CELL, -(at(i, j + 1) - at(i, j - 1))).normalize(); nr.setXYZ(k, v.x, v.y, v.z);
   }
   geo.computeBoundingSphere();
-  const mat = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0 });
+  const mat = kasar(new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0 }));
   mat.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, { uData: shared.data, uNoise: shared.noise, uTime: time, gD: { value: tex.grassD }, gN: { value: tex.grassN }, mD: { value: tex.mudD }, mN: { value: tex.mudN }, rD: { value: tex.rockD }, rN: { value: tex.rockN } });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW; varying vec3 vWN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW = position; vWN = normal;');
@@ -95,8 +95,9 @@ export function buildTerrain(scene, tex, shared) {
         vec2 q = vW.xz; float gm = texture2D(uData, (q/${SIZE}.+.5)*${((N - 1) / N).toFixed(6)}+${(.5 / N).toFixed(6)}).a;
         float mc = macro(q); vec3 wn = normalize(vWN); float sl = 1.-wn.y;
         vec3 g = texture2D(gD, q*.38).rgb, m = texture2D(mD, q*.31).rgb;
-        vec2 ruv = abs(wn.x) > abs(wn.z) ? vW.zy : vW.xy; vec3 r = texture2D(rD, ruv*.16).rgb;
+        vec2 ruv = abs(wn.x) > abs(wn.z) ? vW.zy : vW.xy; vec3 r = vec3(0.), b = vec3(0.,0.,1.);
         float dm = 1.-smoothstep(.25,.75, gm + (m.g-.3)*.9); float rm = smoothstep(.16,.26, sl + (mc-.5)*.12);
+        vec2 rx = dFdx(ruv)*.16, ry = dFdy(ruv)*.16; if (rm > 0.) { r = textureGrad(rD, ruv*.16, rx, ry).rgb; b = textureGrad(rN, ruv*.16, rx, ry).xyz*2.-1.; } // tebing hanya dibaca di tempat curam
         float far = smoothstep(18., 90., length(vW-cameraPosition));
         vec3 gc = g*mix(vec3(.50,.46,.26), vec3(.78,.62,.33), mc);
         vec3 fieldC = mix(vec3(.10,.098,.036), vec3(.25,.18,.075), smoothstep(.3,.7,mc)); // warna rumput dari jauh
@@ -104,12 +105,12 @@ export function buildTerrain(scene, tex, shared) {
         vec3 c = mix(gc, m*vec3(.62,.52,.46), dm); c = mix(c, r*vec3(.78,.70,.68), rm);
         diffuseColor.rgb = c * mix(.75, 1.2, mc);
         vec3 a = mix(texture2D(gN, q*.38).xyz, texture2D(mN, q*.31).xyz, dm)*2.-1.; tN = vec3(a.x,0.,a.y)*(1.-far*.6);
-        vec3 b = texture2D(rN, ruv*.16).xyz*2.-1.; tN = mix(tN, abs(wn.x)>abs(wn.z) ? vec3(0.,b.y,b.x) : vec3(b.x,b.y,0.), rm)*1.1; tR = mix(.95,.8,max(dm,rm)*(1.-m.g));`)
+        tN = mix(tN, abs(wn.x)>abs(wn.z) ? vec3(0.,b.y,b.x) : vec3(b.x,b.y,0.), rm)*1.1; tR = mix(.95,.8,max(dm,rm)*(1.-m.g));`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = tR;')
       .replace('#include <normal_fragment_maps>', 'normal = normalize(mat3(viewMatrix) * normalize(wn + tN));')
       .replace('#include <lights_fragment_begin>', THREE.ShaderChunk.lights_fragment_begin.replace('getDirectionalLightInfo( directionalLight, directLight );', 'getDirectionalLightInfo( directionalLight, directLight ); directLight.color *= cloudShade(vW.xz, uTime);'));
   };
-  const m = new THREE.Mesh(geo, mat); m.receiveShadow = true; scene.add(m); tanah(m);
+  const m = new THREE.Mesh(geo, mat); m.userData.latar = 8; m.receiveShadow = true; scene.add(m); tanah(m);
 
   // Pegunungan jauh: cincin dengan celah ke arah matahari
   const A = 420, B = 64, pos = [], idx = [], sa = Math.atan2(SUN_XZ.y, SUN_XZ.x);
@@ -125,7 +126,7 @@ export function buildTerrain(scene, tex, shared) {
     if (a < A && b < B) { const i = b * (A + 1) + a; idx.push(i, i + 1, i + A + 1, i + 1, i + A + 2, i + A + 1); }
   }
   const mg = new THREE.BufferGeometry(); mg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); mg.setIndex(idx); mg.computeVertexNormals();
-  const mm = new THREE.MeshStandardMaterial({ roughness: 1 });
+  const mm = kasar(new THREE.MeshStandardMaterial({ roughness: 1 }));
   mm.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, { rD: { value: tex.rockD }, uNoise: shared.noise });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW; varying vec3 vWN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW = position; vWN = normal;');
@@ -135,5 +136,5 @@ export function buildTerrain(scene, tex, shared) {
       float det = dot(r, vec3(.33)); float sn = smoothstep(.50,.62, w.y+(n-.5)*.3+(det-.35)*.7)*smoothstep(250.,400., vW.y+(n-.5)*160.);
       diffuseColor.rgb = mix(mix(r*r*vec3(1.35,1.18,1.25), vec3(.16,.13,.06)*(.6+n), gr), vec3(.78,.76,.84), sn);`);
   };
-  scene.add(new THREE.Mesh(mg, mm));
+  const gunung = new THREE.Mesh(mg, mm); gunung.userData.latar = 9; scene.add(gunung);
 }
