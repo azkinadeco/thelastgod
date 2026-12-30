@@ -1,7 +1,8 @@
 // Angin dan langkah di rumput, seluruhnya disintesis (tanpa file audio).
 export class Wind {
+  siap() { if (this.ctx) return; this.start(false); this.dini = !!this.ctx; } // sintesis suara 0,3 detik dikerjakan di layar judul; suaranya baru hidup saat tombol ditekan
   start(car) {
-    if (this.ctx) { this.mode(car); return; } const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+    if (this.ctx) { this.mode(car); if (this.dini) { this.dini = false; this.ctx.resume(); } return; } /* sudah disintesis di layar judul, tinggal dibunyikan */ const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
     const c = this.ctx = new C(), len = c.sampleRate * 4, b = c.createBuffer(2, len, c.sampleRate);
     for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); let l = 0; for (let i = 0; i < len; i++) { l = l * .97 + (Math.random() * 2 - 1) * .03; d[i] = l * 6; } const n = 4000; for (let i = 0; i < n; i++) d[len - n + i] = d[len - n + i] * (1 - i / n) + d[i] * (i / n); }
     this.buf = b; this.out = c.createGain(); this.out.gain.setValueAtTime(0, c.currentTime); this.out.gain.linearRampToValueAtTime(.55, c.currentTime + 4); this.master = c.createGain(); this.master.gain.value = this.vol ?? 1; const cp = c.createDynamicsCompressor(); cp.threshold.value = -14; cp.ratio.value = 5; this.out.connect(this.master).connect(cp).connect(c.destination); this.musik?.nyala(c, cp); this.field = c.createGain(); this.field.connect(this.out); this.car = c.createGain(); this.car.connect(this.out);

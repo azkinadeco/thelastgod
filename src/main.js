@@ -57,13 +57,15 @@ const renderer = new THREE.WebGLRenderer({ canvas: $('#c'), antialias: false, po
 renderer.setClearColor(0, 0); renderer.toneMapping = THREE.NoToneMapping; renderer.outputColorSpace = THREE.LinearSRGBColorSpace; // tonemap dikerjakan Post
 renderer.setOpaqueSort(banding); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.info.autoReset = false;
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(52, 1, .08, 4200), post = new Post(renderer, q);
-let dustH, scale = 1;
+const ruang = Math.min(devicePixelRatio, isTouch && level === 'low' ? 1.25 : q.dpr); // rapat piksel paling tinggi; HP rapat layarnya 3, jadi diberi ruang lebih tajam selama sanggup
+let dustH, scale = isTouch && level === 'low' ? .8 : 1, ukur = '';
+function ubahSkala(x) { scale = x; post.skala(x); if (dustH) dustH.value = post.h; }
 function resize() {
-  const w = innerWidth, h = innerHeight, d = Math.min(devicePixelRatio, q.dpr) * scale;
+  const w = innerWidth, h = innerHeight, d = ruang; if (!w || !h || ukur === w + 'x' + h) return; ukur = w + 'x' + h; // Safari sering mengirim resize tanpa ukuran yang berubah
   renderer.setPixelRatio(1); renderer.setSize(Math.round(w * d), Math.round(h * d), false); post.size(Math.round(w * d), Math.round(h * d));
-  camera.aspect = w / h; camera.updateProjectionMatrix(); if (dustH) dustH.value = h * d;
+  camera.aspect = w / h; camera.updateProjectionMatrix(); ubahSkala(scale);
 }
-addEventListener('resize', resize);
+let tR; addEventListener('resize', () => { clearTimeout(tR); tR = setTimeout(resize, 160); });
 
 // ---------- muat ----------
 let done = 0; const total = 74, load = { tick: (x) => { done++; $('#bar i').style.width = Math.min(100, done / total * 100) + '%'; return x; } };
@@ -145,7 +147,7 @@ async function periksaShader(sela) { if (qs.has('dingin')) return; for (const q 
 // Kartu grafis baru menyelesaikan sebuah bahan saat pertama digambar. Gambar tiap bahan di bab ini sekali ke layar mini yang tidak terlihat (lapisan 7), sedikit demi sedikit.
 async function hangatkan(sela) {
   if (qs.has('dingin')) return; const rt = new THREE.WebGLRenderTarget(16, 16, { type: THREE.HalfFloatType, samples: post.contoh || 0 }), cam = camera.clone(), L = [], titik = new Uint16Array(4), ada = new Set(), nampak = (o) => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
-  cam.layers.set(7); scene.traverse((m) => { if (m.isLight && nampak(m)) m.layers.enable(7); if (!m.material || !m.geometry || (m.isInstancedMesh && !m.count)) return; const k = [m.material].flat().map((x) => x.uuid).join() + (m.isSkinnedMesh ? 's' : '') + (m.isInstancedMesh ? 'i' : '') + Object.keys(m.geometry.attributes).join() + m.castShadow; if (!ada.has(k)) { ada.add(k); L.push(m); } });
+  cam.layers.set(7); scene.traverse((m) => { if (m.isLight && nampak(m) && m.layers.test(camera.layers)) m.layers.enable(7); /* lampu yang dimatikan lewat lapisan tidak boleh ikut: jumlah lampu lain = varian shader lain, pemanasan sia-sia */ if (!m.material || !m.geometry || (m.isInstancedMesh && !m.count)) return; const k = [m.material].flat().map((x) => x.uuid).join() + (m.isSkinnedMesh ? 's' : '') + (m.isInstancedMesh ? 'i' : '') + Object.keys(m.geometry.attributes).join() + m.castShadow; if (!ada.has(k)) { ada.add(k); L.push(m); } });
   for (let i = 0; i < L.length;) {
     const t = performance.now(); do {
       const m = L[i++], ubah = [], cull = m.frustumCulled; for (let o = m; o; o = o.parent) if (!o.visible) { o.visible = true; ubah.push(o); }
@@ -172,7 +174,7 @@ async function siapkan(L, pelan, sela) { // sela = beri napas satu bingkai di an
 }
 // Di layar judul persiapan berjalan di latar; tombol yang memulai permainan menunggu sampai selesai
 let sedia = false, tunda = null; $('#title').addEventListener('click', (e) => { const b = e.target.closest('button'); if (sedia || !b || b.id === 'pilih') return; e.preventDefault(); e.stopImmediatePropagation(); if (tunda) return; tunda = b; b.dataset.teks = b.innerHTML; b.textContent = 'Menyiapkan'; b.setAttribute('aria-busy', 'true'); }, true);
-function selesaiSiap() { sedia = true; gov.acc = gov.n = gov.slow = gov.fast = 0; if (tunda) { const b = tunda; b.innerHTML = b.dataset.teks; b.removeAttribute('aria-busy'); tunda = null; b.click(); } }
+function selesaiSiap() { try { wind.siap(); } catch (e) { console.warn('suara', e.message); } sedia = true; gov.acc = gov.n = gov.js = gov.telat = gov.slow = gov.fast = 0; if (tunda) { const b = tunda; b.innerHTML = b.dataset.teks; b.removeAttribute('aria-busy'); tunda = null; b.click(); } }
 let lateP; function late(L = ['gru', 'lamia']) { return lateP ||= (async () => { if (!BAB) await siapkan(['queen', 'ygg'].map((k) => combat.list.find((f) => f.kind === k)).filter(Boolean), true); for (const n of L) { const f = combat.add(n, await loadFoe(n, { gl, tx })); f.b.vis(false); await siapkan([f], true); } })().catch((e) => { lateP = null; console.warn('super bos gagal dimuat', e.message); }); } // super bos dimuat selagi gelombang awal
 function lepas() { cine.shot = null; document.body.classList.remove('cine'); document.body.classList.add('fight'); const P = player; P.state = 'free'; P.mood = P.lookAt = null; P.yaw = P.face + Math.PI; P.pitch = -.1; P.cam.init = false; padang.mulai(); } // pedang sudah di tangan: petualangan dimulai
 function takeSword(rev) { drawn = true; player.d.pakai('jubah'); nihil.hold(player.d.bones.Sword, rev === true); player.fight = 1; post.mOut.uniforms.glitch.value = 1; wind.slam(); wind.roar(); combat.fx.ring(player.pos, 6, [1.6, .5, 3.4], .9); combat.fx.burst(NIHIL_POS, 40, 6, [1.6, .5, 3], .08, .9); player.cam.shake = .4; }
@@ -281,15 +283,22 @@ addEventListener('mousemove', (e) => { if (document.pointerLockElement) look(e.m
 initTouch(renderer.domElement, keys, look);
 
 // Penyesuai resolusi otomatis: satu-satunya yang boleh mengubah ukuran kanvas
-const gov = { hz: 60, acc: 0, n: 0, slow: 0, fast: 0, berat: 0, tahan: 0, atas: 2, min: { low: .7, medium: .6, ultra: .5 }[level] || .7 }; let ganjil = 0;
+const gov = { hz: 60, acc: 0, n: 0, telat: 0, js: 0, slow: 0, fast: 0, berat: 0, tahan: 0, jeda: 0, naik: 0, rata: 0, hemat: false, min: isTouch && level === 'low' ? .5 : { low: .7, medium: .6, ultra: .5 }[level] || .7 }; let ganjil = 0;
 const laju = () => new Promise((ok) => { const a = []; let l = 0; const f = (t) => { if (l) a.push(t - l); l = t; if (a.length < 16) requestAnimationFrame(f); else { a.sort((x, y) => x - y); const hz = 1000 / a[7]; ok(hz > 104 ? 120 : hz > 80 ? 90 : hz > 68 ? 75 : 60); } }; requestAnimationFrame(f); setTimeout(() => ok(60), 900); }); // laju segar layar, dibatasi 120
 let siapSusul = null;
-function govern(dt) {
-  if (!sedia) return;
-  gov.acc += dt; gov.n++; if (gov.acc < 1) return; const fps = gov.n / gov.acc; gov.acc = gov.n = 0;
-  $('#fps').textContent = `${fps.toFixed(0)} fps (target ${gov.hz}) · ${level} · ${post.w}×${post.h} · ${(renderer.info.render.triangles / 1e3).toFixed(0)}k tri · ${renderer.info.render.calls} call`;
-  if (qs.has('fixed') || document.hidden) return; if (gov.hz > 60 && scale <= gov.min + .01 && fps < gov.hz * .72 && ++gov.berat > 4) gov.hz = 60; /* perangkat tidak kuat: cukup 60 */ gov.slow = fps < gov.hz * .92 ? gov.slow + 1 : 0; gov.fast = fps > gov.hz * .965 ? gov.fast + 1 : 0; gov.tahan = Math.max(0, gov.tahan - 1); // mengejar laju layar: 60, 90, atau 120 fps
-  if (gov.slow >= 2 && scale > gov.min) { gov.atas = scale; gov.tahan = 45; scale = Math.max(gov.min, scale - (fps < 42 ? .14 : .07)); gov.slow = 0; resize(); } else if (gov.fast >= 10 && !combat.on && scale < 1 && (!gov.tahan || scale + .05 < gov.atas - .01)) { scale = Math.min(1, scale + .05); gov.fast = 0; resize(); }
+function govern(dt, js) { // tiap setengah detik. Mengubah skala kini tanpa biaya, jadi boleh sering dan halus
+  if (!sedia) return; const T = 1 / gov.hz;
+  gov.acc += dt; gov.n++; gov.js += js; if (dt > T * 1.4) gov.telat++; if (gov.acc < .5) return; const fps = gov.n / gov.acc, telat = gov.telat / gov.n, cpu = gov.js / gov.n / (T * 1000); gov.acc = gov.n = gov.js = gov.telat = 0; gov.jeda += .5;
+  $('#fps').textContent = `${fps.toFixed(0)} fps (target ${gov.hz}) · ${level} · ${post.w}×${post.h} · cpu ${(cpu * 100).toFixed(0)}% · ${(renderer.info.render.triangles / 1e3).toFixed(0)}k tri · ${renderer.info.render.calls} call${gov.hemat ? ' · dibatasi HP' : ''}`;
+  if (qs.has('fixed') || document.hidden) return;
+  if (gov.hz > 60 && scale <= gov.min + .01 && fps < gov.hz * .72 && ++gov.berat > 8) gov.hz = 60; // perangkat tidak kuat: cukup 60
+  // Mode Daya Rendah di iPhone membatasi 30 fps. Cirinya: jarak bingkai rata di 30 padahal prosesor santai. Menurunkan resolusi tidak menolong, jadi target ikut 30 dan gambar tetap tajam
+  gov.rata = gov.hz === 60 && fps > 28.5 && fps < 31 && cpu < .55 && scale <= gov.min + .15 ? gov.rata + 1 : 0; if (gov.rata >= 8) { gov.hz = 30; gov.hemat = true; gov.slow = 0; ubahSkala(Math.max(scale, .8)); return; }
+  if (gov.hemat && fps > 33) { gov.hz = 60; gov.hemat = false; }
+  const batas = cpu > .8 ? Math.max(gov.min, .8) : gov.min; // prosesor yang kewalahan: resolusi bukan obatnya
+  gov.slow = fps < gov.hz * .94 || telat > .14 ? gov.slow + 1 : 0; gov.fast = telat < .03 && fps > gov.hz * .965 ? gov.fast + 1 : 0; gov.tahan = Math.max(0, gov.tahan - .5);
+  if (gov.slow >= 2 && scale > batas) { if (gov.jeda - gov.naik < 6) gov.tahan = 40; ubahSkala(Math.max(batas, scale - (fps < gov.hz * .7 ? .14 : .06))); gov.slow = 0; }
+  else if (gov.fast >= 5 && !gov.tahan && scale < 1) { ubahSkala(Math.min(1, scale + .04)); gov.fast = 0; gov.naik = gov.jeda; }
 }
 function draw(dt) {
   if (mode === 'drive') { if (pro.update(dt, keys, post.w / post.h, post)) { lahir(); return; } renderer.info.reset(); post.render(pro.scene, pro.cam, NOSUN, time.value); return; }
@@ -301,9 +310,9 @@ function draw(dt) {
 const NOSUN = new THREE.Vector3(0, 0, 1), WAKE = [[1.2, 'Cahaya ungu itu muncul lagi. Di dekat pohon sana.'], [8.4, 'Golokku jatuh di dalam celah. Kalau mereka datang sekarang, aku tidak punya apa-apa.']];
 let last = 0;
 function loop(now) {
-  requestAnimationFrame(loop); if (jeda) { last = now; return; } const dt = Math.max(0, Math.min(.1, (now - last) / 1000)); last = now; if (document.hidden || mode === 'hold') return; time.value += dt;
+  requestAnimationFrame(loop); if (jeda) { last = now; return; } const j0 = performance.now(), nyata = Math.max(0, Math.min(.1, (now - last) / 1000)), T_ = 1 / gov.hz, kali = Math.max(1, Math.round(nyata / T_)), dt = Math.abs(nyata - kali * T_) < .0026 ? kali * T_ : nyata; /* jam browser goyang 1-2 ms: ratakan supaya gerak tidak bergetar */ last = now; if (document.hidden || mode === 'hold') return; time.value += dt;
   if (mode === 'intro') { const D = 9, e = Math.max(0, now - t0) / 1000, i = Math.floor(e / D), k = (e % D) / D; shotCam(ORDER[i % ORDER.length], k); post.mOut.uniforms.fade.value = Math.min(1, k * 7, (1 - k) * 9); } else if (mode === 'play') { const gd = phase === 'fight' || phase === 'meet' ? combat.scale(dt) : dt; time.value += gd - dt; if (phase === 'fight') { combat.update(gd); if (phase === 'fight' || phase === 'win') walk(gd); } else { if (player.armed && phase !== 'meet') combat.update0(gd); walk(gd); } story(dt); if (phase === 'rise') post.mOut.uniforms.fade.value = 1 + 14 * Math.exp(-riseT * 2.6); wind.update(player.vel.length(), player.bob * 1.4); } else if (mode === 'bab1') { bab.update(dt, keys); combat.fx.update(dt); } else if (mode[0] === 'b') bab.update(dt, keys);
-  draw(dt); govern(dt); if ((mt -= dt) < 0) { mt = .4; musik.ganti(suasana()); }
+  draw(dt); govern(nyata, performance.now() - j0); if ((mt -= dt) < 0) { mt = .4; musik.ganti(suasana()); }
 }
 // musik mengikuti suasana; satu tempat yang memutuskan
 const musik = wind.musik = new Musik(); let mt = 0, jeda = false;
