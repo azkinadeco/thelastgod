@@ -1,5 +1,6 @@
 // Bab 6 "Dunia yang Dibuang". Dibuka lewat ?bab=6. Cthollia bertubuh sejak 30 Des (src/cthollia.js, dimuat di main.js sebagai bab.cth): menuntun di jalan, membantu di gelanggang, berdiri di dekat pintu.
 // Babak: tiba -> jalan (tiga lagu, lompat antar pulau dengan Langkah Glitch) -> arena -> jalan2 -> pintu -> telepon -> timbang -> tutup -> akhir
+import { berikut } from './dewa/daftar.js';
 import * as THREE from 'three';
 import { laju } from './tempo.js';
 import { nightTint, god, time } from './atmosphere.js';
@@ -81,7 +82,7 @@ export class Bab6 extends Babak {
     if (b === 'telepon') { this.letak(10, 0, 104.4, 0, 'cine'); }
     if (b === 'timbang') { this.letak(10, 0, 104.2, 0); this.ragu = 0; this.balik = 0; this.note('Pintunya masih terbuka.', 3); }
     if (b === 'tutup') { this.letak(10, 0, 101.4, 0, 'cine'); }
-    if (b === 'akhir') { document.querySelector('#card').classList.remove('on'); this.tamat('Pintu itu tertutup', 'Zero memilih tinggal, dan pintu ke bumi tertutup. Cthollia mengangkatnya kembali ke atas. Kali ini ia naik bukan cuma untuk pulang. Kekuatan baru, Lagu Cthollia: tenaga Rahang terisi sendiri.', 'Lanjut: Perang Langit', './?bab=7'); }
+    if (b === 'akhir') { document.querySelector('#card').classList.remove('on'); this.tamat('Pintu itu tertutup', 'Zero memilih tinggal, dan pintu ke bumi tertutup. Cthollia mengangkatnya kembali ke atas. Kali ini ia naik bukan cuma untuk pulang. Kekuatan baru, Lagu Cthollia: tenaga Rahang terisi sendiri.', ...berikut(0)); }
   }
   ulang() { this.combat.retry(); this.letak(6, 1, 50, 0); this.player.jejak = Math.max(this.player.jejak, 50); }
   act(k) {

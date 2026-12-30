@@ -1,5 +1,6 @@
 // Bab 8 "Kakek" dan Bab 9 "Dunia Tanpa Dewa". Dibuka lewat ?bab=8. Chronos meminjam tubuh Ra; empat hero di akhir ketiga hanya cahaya dan suara.
 // Babak: lintas (jembatan yang tersusun sendiri menuju takhta, penjaga terakhir) -> tiba -> lawan -> jatuh -> sepi (tiga jendela) -> duduk -> pilih -> lingkaran | pulang | bagi -> akhir
+import { nomor } from './dewa/daftar.js';
 import * as THREE from 'three';
 import { laju } from './tempo.js';
 import { nightTint, god, time, rift } from './atmosphere.js';
@@ -96,7 +97,7 @@ export class Bab8 extends Babak {
     if (b === 'tiba') { this.bersih(); this.taruh(0, -8, 0, 'cine'); this.diam(0, 9.6, 'Idle'); }
     if (b === 'lawan') { this.bersih(); this.hpBos(); K.W = this.W; this.W[0].ally = maaf(); K.begin(toW(0, 0)); this.batas(0, -1, 9.4); this.taruh(0, -5.5, 0); P.jejak = Math.max(70, P.jejak); this.kartu('Chronos', 'Dewa Waktu dan Semesta, ayah dari Liora'); this.fase = 0; }
     if (b === 'jatuh') { this.bersih(); this.taruh(0, .4, 0, 'cine'); this.diam(0, 3.6, 'Stun'); }
-    if (b === 'sepi') { this.bersih(); f.b.vis(false); this.did = {}; this.taruh(0, -2, 0); this.kartu('Bab 10', 'Dunia tanpa dewa'); }
+    if (b === 'sepi') { this.bersih(); f.b.vis(false); this.did = {}; this.taruh(0, -2, 0); this.kartu('Bab ' + (nomor(8) + 1), 'Dunia tanpa dewa'); }
     if (b === 'duduk') { this.bersih(); this.dudukkan(); }
     if (b === 'pilih') { if (this.dari !== 'duduk') { this.bersih(); this.dudukkan(); } document.exitPointerLock?.(); this.kotak.hidden = false; }
     if (['lingkaran', 'pulang', 'bagi'].includes(b)) { if (this.dari !== 'pilih') { this.bersih(); this.dudukkan(); } this.jalur = b; }
