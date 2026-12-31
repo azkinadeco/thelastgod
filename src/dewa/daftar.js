@@ -7,6 +7,7 @@ export const DEWA = [
   { n: 15, kunci: 'loki', judul: 'Hutan yang Berbohong', menu: 'Cermin, kembaran, dan pertanyaan yang tidak dijawab', kartu: 'Di dalam hutan mapel yang selalu merah, setiap cermin menyimpan seseorang. Pemiliknya seorang dewa yang dengan bangga mengaku pembohong.' },
   { n: 16, kunci: 'hela', judul: 'Tempat Semua Orang Ditemani', menu: 'Seribu lentera, nisan Halvard, dan Hela', kartu: 'Di utara yang tidak pernah siang, setiap orang mati punya satu lentera. Zero datang untuk membunuh satu-satunya dewa yang tidak ingin ia bunuh.' },
   { n: 17, kunci: 'hades', judul: 'Yang Melempar Jiwaku', menu: 'Sungai jiwa di bawah neraka, dan Hades', kartu: 'Sejak Hela mati, tidak ada lagi perahu yang berangkat. Di dasar neraka, Zero mencari dewa yang dulu melempar jiwanya, untuk bertanya satu hal: kenapa aku?' },
+  { n: 18, kunci: 'nyx', judul: 'Malam Terakhir', menu: 'Padang bintang, seribu ranjang, dan Nyx', kartu: 'Tiap malam Zero membisikkan tiga nama supaya tidak hilang. Di padang kaca hitam, ada seorang dewi yang selama ini mendengarkan.' },
 ];
 export const nomor = (n) => n === 9 ? 1 : n < 7 ? n + 1 : n > 10 ? 8 + DEWA.findIndex((d) => d.n === n) : n + 1 + DEWA.length; // ?bab=N -> nomor bab dalam cerita
 export const berikut = (n) => { const d = DEWA[DEWA.findIndex((q) => q.n === n) + 1]; return d ? ['Lanjut: ' + d.judul, './?bab=' + d.n] : ['Lanjut: Perang Langit', './?bab=7']; }; // n = 0: dewa pertama
