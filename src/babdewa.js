@@ -56,7 +56,7 @@ export class BabDewa extends Babak {
   update(dt0, keys) {
     if (this.babak === 'lintas') { this.jalan(dt0, keys); return; }
     const P = this.player, K = this.combat, U = this.post.mOut.uniforms, n = this.babak, dt = n === 'bos' ? K.scale(dt0) : dt0, t0 = this.t; time.value += dt - dt0; this.t += dt * laju(); const t = this.t, at = (x) => t0 < x && t >= x; let s = ''; if (this.msgT > 0) { this.msgT -= dt0; s = this.msg; } if (n === 'bos' && this.ui.until > 0) { this.ui.until -= dt0; if (!s) s = this.ui.last || ''; } this.umum(dt); this.pedangCahaya?.(dt);
-    if (n === 'bos') { U.fade.value = 1; if (this.usai > 0) { this.usai -= dt0; if (this.usai <= 0) return this.lanjut(); } K.update(dt); this.main(dt, keys); this.hud(); }
+    if (n === 'bos') { U.fade.value = 1; if (this.usai > 0) { this.usai -= dt0; if (this.usai <= 0) return this.lanjut(); } K.update(dt); this.main(dt, keys); this.hud(dt); }
     else if (n === 'akhir') { P.pose(dt); K.fx.update(dt); }
     else { const A = this.A; s = cari(A.T, t); U.fade.value = sm(0, A.buka ?? 1, t) * (1 - sm(A.lama - 1, A.lama, t) * (A.tutup ?? 1)); P.mood = null; this.bosMood = null; A.saat?.(this, t, at, dt); P.pose(dt); A.sesudah?.(this, t, dt); this.gerakBos(dt); this.adegan(A.K, t); this.camera.position.y = Math.max(this.camera.position.y, height(this.camera.position.x, this.camera.position.z) + .35); this.adegan2?.(t); K.update0(dt); if (t > A.lama) return this.lanjut(); }
     if (s !== this.ls) { this.ls = s; if (s.startsWith('Zero')) P.d.face.talk = Math.min(3.4, s.length * .055); } this.wind.update(P.vel.length(), P.bob * 1.4); this.mood(dt); if (this.ui.last !== s) this.ui.sub(this.ui.last = s);
