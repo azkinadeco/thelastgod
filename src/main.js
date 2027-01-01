@@ -309,7 +309,7 @@ function govern(dt, js) { // tiap setengah detik. Mengubah skala kini tanpa biay
 function draw(dt) {
   if (mode === 'drive') { if (pro.update(dt, keys, post.w / post.h, post)) { lahir(); return; } renderer.info.reset(); post.render(pro.scene, pro.cam, NOSUN, time.value); return; }
   carTick(time.value); const u = grass.uniforms.uPlayer.value; if (mode === 'play') u.copy(player.pos); else if (mode[0] === 'b') u.copy(bab.pos); else u.y = -99;
-  if (level === 'low' || isTouch && level === 'medium') { renderer.shadowMap.autoUpdate = false; if (++ganjil & 1) renderer.shadowMap.needsUpdate = true; } camera.updateMatrixWorld(); nihil.ikut(); followSun(sun, camera); saringAlam(camera, sun); grass.update(camera, 2 * Math.tan(camera.fov * Math.PI / 360) / post.h);
+  if (level === 'low' || isTouch && level === 'medium') { renderer.shadowMap.autoUpdate = false; if (++ganjil & 1) renderer.shadowMap.needsUpdate = true; } camera.updateMatrixWorld(); nihil.ikut(); followSun(sun, camera); if (mode[0] === 'b') bab.D?.kumpul?.(camera, sun); saringAlam(camera, sun); grass.update(camera, 2 * Math.tan(camera.fov * Math.PI / 360) / post.h);
   const g = post.mOut.uniforms.glitch; g.value = Math.max(0, g.value - dt * 1.4); post.mOut.uniforms.sl.value = combat.segar ? player.hitam.sl.e : 0; combat.segar = false;
   renderer.info.reset(); post.render(scene, camera, SUN_SKY, time.value);
 }

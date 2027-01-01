@@ -9,7 +9,7 @@ export function bayangHemat(renderer, sun) {
   const luar = (c, r) => { p.copy(c).sub(sun.target.position); const k = p.dot(d); return Math.sqrt(Math.max(0, p.lengthSq() - k * k)) > sun.shadow.camera.right * 1.42 + r; }; // jarak tegak lurus terhadap arah cahaya
   function sisih(o) {
     if (!o.visible) return;
-    if (o.isMesh && o.castShadow) {
+    if (o.isMesh && o.castShadow && !o.userData.pasti) { // pasti: sudah disaring Dunia.kumpul()
       let q = DALAM.test(o.name);
       if (!q) {
         let c = jauh.get(o); if (!c || c.t <= n) { // cukup diperiksa beberapa kali per detik
