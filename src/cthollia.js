@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { time } from './atmosphere.js';
 import { NOISE } from './foes.js';
+import { rapikan } from './nyata.js';
 import { Azazela } from './azazela.js';
 
 const BUMP = (h, k) => `{ float hh=${h}; vec3 dx=dFdx(vViewPosition),dy=dFdy(vViewPosition); vec3 r1=cross(dy,normal),r2=cross(normal,dx); float dt=dot(dx,r1); vec3 gd=sign(dt)*(dFdx(hh)*r1+dFdy(hh)*r2); normal=normalize(abs(dt)*normal+gd*${k}); }`;
@@ -24,7 +25,7 @@ function bahan(n, U) {
   return null;
 }
 export class Cthollia extends Azazela {
-  constructor(scene, g, an, low) { super(scene, { g, an }, { low, scale: 1.2, key: 'aza', hair: null, layang: true, bayang: /Body_[1-4]|cth_(rambut|kain|stocking|tentakel)/, bahan }); this.footOn = false; this.k = 0; this.p = new THREE.Vector3(); this.f = 0; this.U.uBurn.value.set(.25, 1.6, 1.9); this.kerja = 0;
+  constructor(scene, g, an, low) { super(scene, { g, an }, { low, scale: 1.2, key: 'aza', hair: null, layang: true, bayang: /Body_[1-4]|cth_(rambut|kain|stocking|tentakel)/, bahan, rupa: rapikan }); this.footOn = false; this.k = 0; this.p = new THREE.Vector3(); this.f = 0; this.U.uBurn.value.set(.25, 1.6, 1.9); this.kerja = 0;
     this.root.traverse((m) => { if (m.isMesh && /Body|Eye/.test(m.material.name)) { const q = m.material; q.envMapIntensity = 1.5; if (q.map) { q.emissive.set(0xffffff); q.emissiveMap = q.map; q.emissiveIntensity = .16; } q.needsUpdate = true; } }); // jurangnya gelap: kulit dan mata diberi cahaya isi supaya wajahnya terbaca
     const q = new THREE.Quaternion(), pw = new THREE.Quaternion(), Z = new THREE.Vector3(0, 0, 1), X = new THREE.Vector3(1, 0, 0), putar = (b, ax, a) => { b.parent.getWorldQuaternion(pw); b.quaternion.premultiply(q.setFromAxisAngle(ax, a).premultiply(pw.clone().invert()).multiply(pw)); b.updateMatrixWorld(true); };
     this.ubah = () => { const D = this.drv, B = this.db, t = time.value, k = 1 - this.kerja; D.position.set(0, 0, 0); D.rotation.set(0, 0, 0); D.updateMatrixWorld(true); // sikap tenang: lengan turun, tangan kiri terangkat pelan seperti menuntun arus

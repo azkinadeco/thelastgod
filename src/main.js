@@ -1,3 +1,5 @@
+import { mutu } from './nyata.js';
+import { lepasGambar } from './hemat.js';
 import { jahit } from './busana.js';
 import './iblis.js';
 import { Awal } from './awal.js';
@@ -60,7 +62,7 @@ const KARTU = [null, ['Bab 2', 'Lima Tahun Terindah', 'Jiwa Zero jatuh ke bayi y
   ['Bab ' + nomor(8), 'Kakek', 'Empat belas dewa sudah tiada, dan Azgrath di dalam pedang sudah tunduk. Tinggal Chronos, dewa waktu, kakek Zero sendiri, yang membunuh ibunya.'],
   ['Bab 1', 'Neraka', 'Tangan merah di perut iblis itu menarik Zero masuk. Ia baru beberapa menit berada di dunia Euphoria, dan sekarang ia jatuh ke tempat di bawahnya.'], null, ...DEWA.map((d) => ['Bab ' + nomor(d.n), d.judul, d.kartu])][BAB];
 if (KARTU) { const h = document.querySelector('#title h1'); h.innerHTML = '<small></small><span></span>'; h.firstChild.textContent = KARTU[0]; h.lastChild.textContent = KARTU[1]; document.querySelector('#title p').textContent = KARTU[2]; }
-const level = PRESET[qs.get('q')] ? qs.get('q') : PRESET[saved] ? saved : isTouch ? 'medium' : 'low', q = PRESET[level];
+const level = PRESET[qs.get('q')] ? qs.get('q') : PRESET[saved] ? saved : isTouch ? 'medium' : 'low', q = PRESET[level]; mutu.hemat = level === 'low';
 document.querySelectorAll('[data-q]').forEach((b) => { b.classList.toggle('on', b.dataset.q === level); b.onclick = () => { try { localStorage.setItem('tlg_q', b.dataset.q); } catch { /* mode privat */ } if (b.dataset.q !== level) { const u = new URL(location); u.searchParams.delete('q'); location.href = u; } }; });
 
 const renderer = new THREE.WebGLRenderer({ canvas: $('#c'), antialias: false, powerPreference: 'high-performance' });
@@ -349,8 +351,8 @@ addEventListener('keydown', (e) => { if (e.code !== 'Escape' && e.code !== 'KeyP
   buildTerrain(scene, { grassD, grassN, mudD, mudN, rockD, rockN }, shared); grass = buildGrass(scene, shared, q);
   carTick = buildCar(scene, cayman); buildNature(scene, { trees, rocks, boulder, face, trunk }, { barkD, barkN, leaf }, q); buildLandmarks(scene); nihil = buildNihil(scene, nih, shared.noise.value); dustH = buildDust(scene, q.dust);
   const petals = new Petals(scene, { low: 90, medium: 170, ultra: 320 }[level] || 120, time);
-  player = new Player(scene, dioz, LAMA && { body: dzB, bodyN: dzBN, head: dzH, headN: dzHN, hair: hairT }, nihil); player.d.clips = dioz.animations; player.ally = null; if (BAB !== 1) { if (LAMA) jahit(player.d, await GL.loadAsync('assets/models/baju.glb')); player.d.lama = !!(ambil().baju && ambil().pakaiLama); player.d.pakai(BAB === 9 ? null : BAB > 2 ? 'jubah' : BAB === 2 ? 'bandit' : null); } combat = new Combat(scene, { gumi, queen, svor, ygg, aza, knight, extra, hairT, low: level === 'low' }, player, wind, dustH, ui); player.ally = combat.aza; pro = new Prologue(car, ui, { renderer, cabin, dioz: player.d, cayman }); player.root.visible = false;
-  if (!BAB || BAB > 2 && BAB !== 9) { const [g, an] = await Promise.all([gl('sirenna'), GL.loadAsync('assets/models/aza_anim.glb')]); combat.sir.lahirkan(g, an, level === 'low'); }
+  player = new Player(scene, dioz, LAMA && { body: dzB, bodyN: dzBN, head: dzH, headN: dzHN, hair: hairT }, nihil); player.d.clips = dioz.animations; if (player.d.zero) lepasGambar(player.d.root); player.ally = null; if (BAB !== 1) { if (LAMA) jahit(player.d, await GL.loadAsync('assets/models/baju.glb')); player.d.lama = !!(ambil().baju && ambil().pakaiLama); player.d.pakai(BAB === 9 ? null : BAB > 2 ? 'jubah' : BAB === 2 ? 'bandit' : null); } combat = new Combat(scene, { gumi, queen, svor, ygg, aza, knight, extra, hairT, low: level === 'low' }, player, wind, dustH, ui); player.ally = combat.aza; pro = new Prologue(car, ui, { renderer, cabin, dioz: player.d, cayman }); player.root.visible = false;
+  if (!BAB || BAB > 2 && BAB !== 9) { const [g, an] = await Promise.all([gl('sirenna'), GL.loadAsync('assets/models/aza_anim.glb')]); combat.sir.lahirkan(g, an, level === 'low'); if (level !== 'low') lepasGambar(combat.sir.badan.skin); }
   const cthP = BAB === 6 ? Promise.all([gl('cthollia'), GL.loadAsync('assets/models/aza_anim.glb')]) : null;
   const hiasP = [2, 3, 4, 5, 7].includes(BAB) ? GL.loadAsync('assets/models/padang.glb') : null; // hiasan perjalanan
   const amP = BAB ? null : loadFoe('amatera', { gl, tx }); if (!BAB) padang = new Padang({ scene, camera, gltf: await GL.loadAsync('assets/models/padang.glb'), player, combat, grass, batu: [rockD, rockN], dataTex: shared.data.value, ui, wind, post, setPrompt, touch: isTouch, simpan: simpanPadang, fase(n) { phase = n; phT = 0; }, aza: bincang, baju: dapatBaju }); if (!BAB) awal = new Awal({ scene, camera, player, combat, padang, cine, wind, post, ui, iblis: await amP, hairT, touch: isTouch, setPrompt, fase(n) { phase = n; phT = 0; }, pindah: keNeraka, baca, baris(T, t) { const l = T.find(([p, q]) => t >= p && t < q); pelan(l, l?.[0], l?.[1], l?.[2]); return l ? l[2] : ''; } });
