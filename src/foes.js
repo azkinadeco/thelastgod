@@ -173,5 +173,13 @@ export class Ygg extends Body {
     this.seg.instanceMatrix.needsUpdate = this.orb.instanceMatrix.needsUpdate = this.cup.instanceMatrix.needsUpdate = true; }
 }
 export const MAKE = { gumi: Body, queen: Queen, svor: Svor, ygg: Ygg, gru: Body, lamia: Body, halvard: Body, varkas: Body, pemburu: Body, pelaut: Body, kapten: Body, dewa: Body, malaikat: Body, ksatria: Body, iblis: Body, perang: Body, azgrath: Body, solgrim: Body };
+// Tudung kosong: kepala dan bola mata diganti dua nyala sipit di dalam kegelapan
+export class Kosong extends Body {
+  constructor(...a) {
+    super(...a); this.root.traverse((m) => { if (m.isMesh && /head|lash|eye/i.test(m.name)) m.visible = false; }); const c = this.L.eye, H = this.bones.Head, sk = this.parts.eye.skeleton, rot = new THREE.Quaternion().setFromRotationMatrix(sk.boneInverses[sk.bones.indexOf(H)]), P = [], I = []; let n0 = 0;
+    this.eyes().forEach((q, j) => { const g = new THREE.SphereGeometry(1, 14, 10).scale(.0155, .0058, .006).applyMatrix4(new THREE.Matrix4().makeRotationZ(j ? -.20 : .20)).applyQuaternion(rot).translate(q.x, q.y, q.z); P.push(...g.attributes.position.array); I.push(...Array.from(g.index.array, (i) => i + n0)); n0 += g.attributes.position.count; });
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); const m = new THREE.Mesh(g, fx(STD({ color: 0x000000 }), this.U, { frag: `outgoingLight=vec3(${c.map((v) => v.toFixed(2)).join()})*(1.0+.35*sin(uTime*3.1)*sin(uTime*7.3));`, key: 'nyala' + c.join() })); m.frustumCulled = false; H.add(m);
+  }
+}
 export const bahan = (nama, n, U) => fx(STD({ vertexColors: true, ...(({ fx: _, ...o }) => o)(LOOK[nama][n] || { color: 0x888888 }) }), U, LOOK[nama][n]?.fx); // bahan pakaian untuk dipinjam tokoh lain
 export async function loadExtra({ gl, tx }) { const [fish, scaleT, scaleN] = await Promise.all([gl('fish'), tx('scale.jpg', 1), tx('scale_n.jpg')]); scaleT.flipY = scaleN.flipY = false; return { fish, scaleT, scaleN }; }

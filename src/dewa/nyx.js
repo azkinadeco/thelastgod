@@ -1,6 +1,6 @@
 // Dewa 8: Nyx, Dewi Malam. Padang kaca hitam di bawah langit penuh bintang. Ia mendengar semua yang dibisikkan orang dalam gelap, termasuk tiga nama yang Zero sebut tiap malam. Sesudah ia mati, matahari berhenti di sore hari dan malam tidak pernah datang lagi (Bab "Perang Langit" menyebutnya).
 import * as THREE from 'three';
-import { Body, LOOK, MAKE, PINJAM } from '../foes.js';
+import { Body, Kosong, LOOK, MAKE, PINJAM } from '../foes.js';
 import { KIND, MOOD } from '../combat.js';
 import { sm } from '../dunia.js';
 
@@ -12,8 +12,9 @@ LOOK.nyx.headFx = { frag: 'outgoingLight=mix(outgoingLight,dot(outgoingLight,vec
 // Serigala bintang dan penjaga lelap
 PINJAM.serigala = ['gumi', 'gumi']; PINJAM.induk = ['gumi', 'gumi']; PINJAM.lelap = ['varkas', 'varkas'];
 LOOK.serigala = { ...G0, burn: [1.2, 1.5, 4.2], eye: [2.2, 2.8, 7.], hair: { ...G0.hair, root: 0x05060f, tip: 0x33439a }, fur: { ...G0.fur, root: 0x161b38, tip: 0x8b9ad8 }, glow: [1.3, 1.7, 4.8], flame: [.6, .9, 3.4] }; LOOK.induk = { ...LOOK.serigala, fur: { ...G0.fur, root: 0x3a4060, tip: 0xdfe6ff }, hair: { ...G0.hair, root: 0x2a3054, tip: 0xb9c6ff } }; MAKE.serigala = MAKE.induk = MAKE.gumi; MOOD.serigala = MOOD.induk = MOOD.gumi;
-LOOK.lelap = { ...V0, burn: [1.2, 1.4, 4.0], skin: '.0', eye: [1.6, 2.0, 5.], cloth: LANGITKAIN(0x1a2146, 'l1', .8), cape: LANGITKAIN(0x10163a, 'l2', 1.1), hood: LANGITKAIN(0x182046, 'l3', .8), veil: LANGITKAIN(0x2a3260, 'l4', .7), leather: { ...V0.leather, color: 0x151a30 }, metal: { ...V0.metal, color: 0x8f9ac4 }, steel: { ...V0.steel, color: 0xb4c0ea } };
-MAKE.lelap = class extends Body { constructor(...a) { super(...a); this.root.traverse((m) => { if (m.isMesh && /head|lash/i.test(m.name)) m.visible = false; }); } }; MOOD.lelap = { angry: .2 };
+const MATI = (w, key) => ({ frag: `outgoingLight=mix(outgoingLight,dot(outgoingLight,vec3(.34,.46,.20))*vec3(${w}),.82*smoothstep(1.35,1.9,diffuseColor.r/max(diffuseColor.b,.004))*smoothstep(.05,.14,diffuseColor.r));`, key }); // kulit orang mati: pucat, hanya pada warna kulit
+LOOK.lelap = { ...V0, bodyFx: MATI('.92,.92,1.16', 'lelapb'), headFx: MATI('.92,.92,1.16', 'lelaph'), burn: [1.2, 1.4, 4.0], skin: '.0', eye: [1.6, 2.0, 5.], cloth: LANGITKAIN(0x1a2146, 'l1', .8), cape: LANGITKAIN(0x10163a, 'l2', 1.1), hood: LANGITKAIN(0x182046, 'l3', .8), veil: LANGITKAIN(0x2a3260, 'l4', .7), leather: { ...V0.leather, color: 0x151a30 }, metal: { ...V0.metal, color: 0x8f9ac4 }, steel: { ...V0.steel, color: 0xb4c0ea } };
+MAKE.lelap = Kosong; MOOD.lelap = { angry: .2 };
 const ayun = KIND.pelaut.atk.map((a) => a.id === 'slash' ? { ...a, c: 'Swing', s: 1.05, hits: [.56], end: 1.25 } : a); KIND.lelap = { ...KIND.pelaut, atk: ayun, hp: 175, scale: 1.08, burst: [1.2, 1.6, 4.0] };
 KIND.serigala = { ...KIND.gumi, hp: 150, scale: (KIND.gumi.scale || 1) * .92, burst: [1.1, 1.5, 4.2], trail: [1.2, 1.7, 4.6] }; KIND.induk = { ...KIND.gumi, hp: 460, scale: (KIND.gumi.scale || 1) * 1.38, rad: .62, near: 2.6, lincah: false, burst: [1.6, 2.0, 4.6], trail: [1.8, 2.2, 5.2], atk: KIND.gumi.atk.map((a) => ({ ...a, ...(a.reach ? { reach: a.reach * 1.3 } : {}), ...(a.r ? { r: a.r * 1.2 } : {}), dmg: a.dmg + 2 })) };
 const jurus = (id, o) => ({ ...KIND.dewa.atk.find((q) => q.id === id), ...o });
