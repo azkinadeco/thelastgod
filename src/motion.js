@@ -61,7 +61,7 @@ export class Gaze { // kepala dan dada menoleh ke sasaran, dibatasi dan dihalusk
   }
 }
 export function tilt(bone, axis, ang) { if (Math.abs(ang) < .002) return; q.setFromAxisAngle(axis, ang); bone.getWorldQuaternion(q2); setWorld(bone, q.multiply(q2)); } // miringkan satu tulang di ruang dunia
-export function condong(bone, axis, ang) { if (Math.abs(ang) < .002) return; q.setFromAxisAngle(axis, ang); bone.getWorldQuaternion(q2); arah(bone.parent, q3).invert(); bone.quaternion.copy(q3.multiply(q.multiply(q2))); } // sama dengan tilt, tetapi anak tulang belum dihitung: panggil updateWorldMatrix(false, true) sekali di akhir
+export function condong(bone, axis, ang) { if (Math.abs(ang) < .002) return; q3.identity(); for (let o = bone.parent; o; o = o.parent) q3.premultiply(o.quaternion); q.setFromAxisAngle(axis, ang).multiply(q3); bone.quaternion.premultiply(q3.conjugate().multiply(q)).normalize(); } /* putaran dunia induk cukup dari perkalian putaran (semua skala seragam), tanpa menghitung ulang matriks */ // sama dengan tilt, tetapi anak tulang belum dihitung: panggil updateWorldMatrix(false, true) sekali di akhir
 // tulang puntir: bagian tengah lengan dan paha mengikuti putaran tangan sedikit demi sedikit, jadi kulit tidak terpelintir di sendi
 const TW = [['Fore', 'Hand', 'ForeA', .42, 1], ['Fore', 'Hand', 'ForeB', .86, 1], ['Arm', 'Fore', 'ArmA', -.78, 0], ['Thigh', 'Calf', 'ThighA', -.62, 0]];
 export class Twist {
