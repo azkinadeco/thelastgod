@@ -45,6 +45,7 @@ export const TEMA = { kunci: 'tempa', jalur: JALUR, lebar: 7, jauh: 80, gelomban
     for (const [x, z, s] of [[-14, 30, 1.3], [27, 58, 1.7], [-25, 100, 1.8], [25, 150, 1.7], [-22, 190, 1.5], [22, 194, 1.5], [-12, 234, 2.0], [12, 234, 2.0]]) { D.taruh('cerobong', x, z, { s, y: -1.4 }); K(x, z, 1.8 * s); }
     D.takhta = D.taruh('takhta', 0, 232, { r: Math.PI, y: -.3, s: 1.5 }); for (const q of [-6, -2, 2, 6]) K(q, 233, 4); D.taruh('landasan', 0, 224.5, { r: 0, s: .9, tab: 2.4 });
     D.tebar('basal', 40, { dari: 3, sampai: 26, s: [.7, 1.8], turun: 1.2, miring: .14, ymin: -6 }); D.tebar('batang', 26, { dari: -1.4, sampai: 1.6, s: [.8, 1.3], tab: .9, turun: .02, miring: 0 }); D.tebar('zirah', 30, { dari: -1.2, sampai: 2.4, s: [.8, 1.4], tab: .8, turun: .08 }); D.tebar('palu', 7, { dari: -.6, sampai: 2.2, s: [.8, 1.1], tab: 1.0, turun: .05, miring: .05 });
+    for (const [x, z, rx, rz] of [[9.5, 71, .16, -.20], [-8.5, 68, .10, .24]]) { const g = D.buat('juntai'); g.position.set(x, y(x, z) - .5, z); g.rotation.set(rx, .4, rz); g.scale.setScalar(2.5); D.akar.add(g); K(x, z, 1.5); } // tali naga: rantai tegang yang tertanam di lantai, satu mata rantai setinggi orang
     D.cahayaT = D.sorot([[-6, 2, 70, 5, 30], [9, 2, 118, 6, 32], [-3, 3, 160, 5, 32], [4, 4, 212, 8, 34], [-7, 4, 216, 5, 34]], [.12, .055, .022]);
   } };
 
