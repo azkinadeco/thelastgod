@@ -48,6 +48,7 @@ export class Feet { // telapak mengikuti tanah miring, pinggul turun menyesuaika
     for (const h of ['L', 'R']) { w[h].y += this.o[h]; const f = B['Foot' + h]; limb(B['Thigh' + h], B['Calf' + h], f, w[h]); const G = this.g, s = .14, nx = (G(w[h].x - s, w[h].z) - G(w[h].x + s, w[h].z)) / (2 * s), nz = (G(w[h].x, w[h].z - s) - G(w[h].x, w[h].z + s)) / (2 * s), hi = Math.max(0, 1 - Math.max(0, w[h].y - y0 - .12 * scale - this.o[h]) * 7); a.set(nx * .8 * hi, 1, nz * .8 * hi).normalize(); q.setFromUnitVectors(b.set(0, 1, 0), a); arah(f, q2); setWorld(f, q.multiply(q2)); }
   }
 }
+const TOLEH = [['Spine2', .22], ['Neck', .33], ['Head', .45]];
 export class Gaze { // kepala dan dada menoleh ke sasaran, dibatasi dan dihaluskan
   constructor(bones, max = 1.15) { this.b = bones; let r = bones.Head; while (r.parent) r = r.parent; r.updateMatrixWorld(true); this.fw = V().set(0, 0, 1).applyQuaternion(bones.Head.getWorldQuaternion(new THREE.Quaternion()).invert()); this.y = 0; this.p = 0; this.vy = 0; this.vp = 0; this.max = max; }
   apply(dt, face, tgt, amt = 1, rate = 7) {
@@ -55,7 +56,8 @@ export class Gaze { // kepala dan dada menoleh ke sasaran, dibatasi dan dihalusk
     // leher bermassa: pegas tanpa pantulan dengan batas kecepatan, jadi tidak menyentak saat klip memutar kepala
     const w = rate * 1.5, n = Math.min(4, Math.ceil(dt / .017)), h = n ? Math.min(dt, .068) / n : 0; for (let i = 0; i < n; i++) { this.vy += ((y * amt - this.y) * w * w - this.vy * 2 * w) * h; this.vy = Math.max(-3.4, Math.min(3.4, this.vy)); this.y += this.vy * h; this.vp += ((p * amt - this.p) * w * w - this.vp * 2 * w) * h; this.vp = Math.max(-2.4, Math.min(2.4, this.vp)); this.p += this.vp * h; }
     if (Math.abs(this.y) + Math.abs(this.p) < .01) return;
-    for (const [n, k] of [['Spine2', .22], ['Neck', .33], ['Head', .45]]) { const B = this.b[n]; if (!B) continue; q.setFromAxisAngle(b.set(0, 1, 0), this.y * k); q2.setFromAxisAngle(b.set(Math.cos(face + this.y * .5), 0, -Math.sin(face + this.y * .5)), -this.p * k); q.premultiply(q2); arah(B, q2); setWorld(B, q.multiply(q2)); }
+    // putaran dunia D menumpuk dari dada ke kepala; anak tulang ikut kaku, jadi matriks turunannya cukup dihitung sekali di akhir
+    const D = this.D ||= new THREE.Quaternion(); D.identity(); let atas = null; for (const [n, k] of TOLEH) { const B = this.b[n]; if (!B) continue; atas ||= B; q.setFromAxisAngle(b.set(0, 1, 0), this.y * k); q2.setFromAxisAngle(b.set(Math.cos(face + this.y * .5), 0, -Math.sin(face + this.y * .5)), -this.p * k); q.premultiply(q2); arah(B.parent, q3).premultiply(D).invert(); arah(B, q2).premultiply(D).premultiply(q); D.premultiply(q); B.quaternion.copy(q3.multiply(q2)); } atas?.updateWorldMatrix(false, true);
   }
 }
 export function tilt(bone, axis, ang) { if (Math.abs(ang) < .002) return; q.setFromAxisAngle(axis, ang); bone.getWorldQuaternion(q2); setWorld(bone, q.multiply(q2)); } // miringkan satu tulang di ruang dunia
