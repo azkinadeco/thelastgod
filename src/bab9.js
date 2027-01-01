@@ -34,6 +34,7 @@ class Terbang { // Hades: melayang, tanpa Ortu karena ia tidak punya pakaian des
   update(dt, look) { if (!this.on) return; const m = this.b.m; if (m.cur && m.done(.12)) m.release(.3); this.b.footOn = false; this.b.pose(dt, this.pos, this.face, 0, look, height(this.pos.x, this.pos.z) + this.up); }
 }
 export class Bab9 extends Babak {
+  get tempur() { return this.babak === 'bos'; } // tanpa ini klik dan tombol serang diabaikan saat melawan Amatera
   constructor(G) { // scene, camera, gltf, iblis {nox, graeae, bona, amatera, hades, liora}, batu, sun, petals, post, wind, fx, ui, setPrompt, touch, player, combat, hud, level, renderer, hairT
     super(); Object.assign(this, G, { toW, toL, Y0: Y }); const P = this.player, K = this.combat, g = this.root = new THREE.Group(), low = this.level === 'low'; P.lv = 0; P.tebas = 1; this.warnaTuju = [1.5, .52, .10]; K.sir.diam = true;
     { const S = this.scene.children; for (let i = 3; i < S.length; i++) { if (S[i] === P.root || S[i] === P.d?.root) break; S[i].visible = false; } S[0].visible = false; if (this.petals) this.petals.m.visible = false; }
