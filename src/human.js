@@ -8,7 +8,7 @@ export const skin = (m, amt) => { m.onBeforeCompile = (s) => { // cahaya merembe
     { float isSkin=${amt}; float w=dot(normal,directLight.direction); vec3 sss=vec3(.50,.19,.12)*smoothstep(-.35,.10,w)*smoothstep(.50,.0,w)*isSkin; reflectedLight.directDiffuse+=diffuseColor.rgb*sss*directLight.color*.09; }`); }; m.customProgramCacheKey = () => 'skin' + amt; return m; };
 
 // Rambut: tekstur 4 kolom, ujung menipis, kilap memanjang searah helai. dark/tip = warna akar/ujung.
-export function hairMat(tex, { root = 0x08070b, tip = 0x16141c, shine = .16, rough = .5, sway = 1, glow = null, solid = false } = {}, U = {}) {
+export function hairMat(tex, { root = 0x08070b, tip = 0x16141c, shine = .16, rough = .5, sway = 1, glow = null, solid = false, bulu = false } = {}, U = {}) {
   const m = new THREE.MeshPhysicalMaterial({ map: tex, roughness: rough, specularIntensity: .6, side: THREE.DoubleSide, vertexColors: true, envMapIntensity: .8, alphaTest: .01 }); m.shadowSide = THREE.DoubleSide;
   const V = { uRoot: { value: new THREE.Color(root) }, uTip: { value: new THREE.Color(tip) }, uGlow: { value: glow ? new THREE.Vector3(...glow) : new THREE.Vector3() }, uTime: time, uSway: U.uSway || { value: new THREE.Vector3() } }; m.userData.U = V;
   m.onBeforeCompile = (s) => { Object.assign(s.uniforms, V, U);
@@ -20,7 +20,7 @@ export function hairMat(tex, { root = 0x08070b, tip = 0x16141c, shine = .16, rou
  vT=normalMatrix*tg;`).replace('#include <skinning_vertex>', `#include <skinning_vertex>
       vH=uv; float sw=color.g*color.g; transformed+=(clamp(uSway,-.9,.9)*.032+vec3(sin(uTime*2.1+color.r*9.),0.,cos(uTime*1.7+color.r*7.))*.0026*${sway.toFixed(2)})*sw;`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vH; varying vec3 vT; uniform vec3 uRoot,uTip,uGlow;').replace('#include <normal_fragment_begin>', 'vec3 normal=normalize(vNormal); vec3 nonPerturbedNormal=normal;')
-      .replace('#include <map_fragment>', `vec4 hx=texture2D(map,vMapUv); float lod=max(0.,log2(max(length(dFdx(vMapUv)),length(dFdy(vMapUv)))*1024.)); float ha=hx.a*(1.+lod*.30)*smoothstep(-.02,.11,vH.y+(hx.r-.6)*.12); ${solid ? '' : 'if(ha<.40) discard;'} float st=hx.r;`)
+      .replace('#include <map_fragment>', `vec4 hx=texture2D(map,vMapUv); float lod=max(0.,log2(max(length(dFdx(vMapUv)),length(dFdy(vMapUv)))*1024.)); float ha=hx.a*(1.+lod*.30)*smoothstep(-.02,.11,vH.y+(hx.r-.6)*.12); ${solid ? '' : 'if(ha<.40) discard;'} ${bulu ? '{ float ux=vH.x*30.+floor' : 'if(vH.x<.235){ float ux=vH.x*78.+floor'}(vColor.r*97.)*.37, wx=fwidth(ux), sf=abs(fract(ux)-.5)*2., sl=${bulu ? '.58+.44' : '.72+.32'}*fract(sin(floor(ux)*12.99+floor(vColor.r*97.)*3.7)*43758.5); if(wx<.9&&sf*(1.-wx)>(sl-vH.y)/${bulu ? '.42' : '.16'}) discard; } float st=hx.r;`)
       .replace('#include <color_fragment>', 'float hv=vH.y; diffuseColor.rgb=mix(uRoot,uTip,smoothstep(.1,1.,hv))*(.45+1.1*st)*(.40+.60*smoothstep(0.,.35,hv))*(.85+.3*vColor.r);')
       .replace('#include <alphatest_fragment>', '')
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(roughness+.14,roughness-.10,st);')
@@ -30,7 +30,7 @@ export function hairMat(tex, { root = 0x08070b, tip = 0x16141c, shine = .16, rou
         { vec3 T=normalize(vT);
           vec3 Vv=normalize(vViewPosition), Hv=normalize(Vv+directLight.direction); float th=dot(T,Hv)+(st-.5)*.34; float a=pow(sqrt(max(1.-th*th,0.)),60.), a2=pow(sqrt(max(1.-(th+.12)*(th+.12),0.)),18.); float nl=smoothstep(-.35,.5,dot(normal,directLight.direction));
           reflectedLight.directSpecular+=directLight.color*(vec3(.30,.31,.38)*mix(diffuseColor.rgb/max(max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)),.001),vec3(1.),.45)*a+diffuseColor.rgb*2.2*a2)*nl*smoothstep(.0,.40,hv)*${shine.toFixed(3)}; }`); };
-  m.customProgramCacheKey = () => 'hair4' + shine + sway + solid; return m;
+  m.customProgramCacheKey = () => 'hair6' + shine + sway + solid + bulu; return m;
 }
 export const hairDepth = (tex) => { const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: .4, side: THREE.DoubleSide }); return m; };
 
