@@ -25,11 +25,12 @@ export function hairMat(tex, { root = 0x08070b, tip = 0x16141c, shine = .16, rou
       .replace('#include <alphatest_fragment>', '')
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(roughness+.14,roughness-.10,st);')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance+=uGlow*smoothstep(.35,1.,hv)*(.4+st);')
+      .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n { vec3 hw=diffuseColor.rgb/max(max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)),.001); float kp=.18+.82*smoothstep(.05,.45,hv); material.specularColor*=mix(hw,vec3(1.),.35)*kp; material.specularF90*=kp*.7; }') // pangkal helai teduh dan pantulannya sewarna rambut, tidak abu-abu
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         { vec3 T=normalize(vT);
           vec3 Vv=normalize(vViewPosition), Hv=normalize(Vv+directLight.direction); float th=dot(T,Hv)+(st-.5)*.34; float a=pow(sqrt(max(1.-th*th,0.)),60.), a2=pow(sqrt(max(1.-(th+.12)*(th+.12),0.)),18.); float nl=smoothstep(-.35,.5,dot(normal,directLight.direction));
-          reflectedLight.directSpecular+=directLight.color*(vec3(.30,.31,.38)*a+diffuseColor.rgb*2.2*a2)*nl*${shine.toFixed(3)}; }`); };
-  m.customProgramCacheKey = () => 'hair2' + shine + sway + solid; return m;
+          reflectedLight.directSpecular+=directLight.color*(vec3(.30,.31,.38)*mix(diffuseColor.rgb/max(max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)),.001),vec3(1.),.45)*a+diffuseColor.rgb*2.2*a2)*nl*smoothstep(.0,.40,hv)*${shine.toFixed(3)}; }`); };
+  m.customProgramCacheKey = () => 'hair4' + shine + sway + solid; return m;
 }
 export const hairDepth = (tex) => { const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: .4, side: THREE.DoubleSide }); return m; };
 
