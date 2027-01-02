@@ -109,7 +109,7 @@ export class Player {
     const g = this.gm.uniforms.k; if (this.ghost.visible) { g.value -= dt * 2.1; if (g.value <= 0) this.ghost.visible = false; }
     if (this.armed) { const h = B.Sword; h.updateWorldMatrix(true, false); const bl = this.bilah; h.localToWorld(this._a.set(0, bl ? .35 : .62 * SWORD + .25, 0)); h.localToWorld(this._b.set(0, bl ? 1.12 : (.62 + 2.1) * SWORD, 0)); const a = this.atk, t = this.t * (a?.s || 1); const teb = (this.state === 'atk' && t > a.a && t < a.b) || (this.state === 'rip' && this.t > .25 && this.t < .5) && !this.alt, bara = this.api.sisa > 0 && !this.alt && !bl && this.state !== 'dead' ? 1 : 0; this.trail.update(dt, this._a, this._b, teb && this.hitam.k < .4); this.hitam.update(dt, bara, this._a, this._b, teb, this.pos); } else if (this.hitam.k) { this.hitam.k = 0; this.hitam.clear(); }
   }
-  camera(dt, cam, aspect) {
+  camera(dt, cam, aspect) { this.kameraMain = true;
     const C = this.cam, f = this.armed; if (f) { C.dist += ((this.boss ? 5.4 : 4.1) - C.dist) * damp(2, dt); } else C.dist += (3.0 - C.dist) * damp(2, dt);
     const sy = Math.sin(this.yaw), cy = Math.cos(this.yaw), cp = Math.cos(this.pitch), sp = Math.sin(this.pitch), side = f ? (this.boss ? 1.15 : .95) : .48, up = f ? 1.66 : 1.55; const k = aspect < 1 ? 1.3 : 1;
     this._a.set(this.pos.x + cy * side, this.pos.y + up, this.pos.z - sy * side); if (!C.init) { C.t.copy(this._a); C.init = true; } C.t.x += (this._a.x - C.t.x) * damp(11, dt); C.t.y += (this._a.y - C.t.y) * damp(9, dt); C.t.z += (this._a.z - C.t.z) * damp(11, dt);

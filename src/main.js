@@ -17,7 +17,7 @@ import { buildNihil, NIHIL_POS } from './nihil.js';
 import { Player } from './player.js';
 import { Combat } from './combat.js';
 import { Petals } from './fx.js';
-import { loadFoe, loadExtra } from './foes.js';
+import { loadFoe, loadExtra, LIHAT } from './foes.js';
 import { Post } from './post.js';
 import { initTouch, isTouch } from './touch.js';
 import { Wind } from './audio.js';
@@ -313,6 +313,7 @@ function draw(dt) {
   carTick(time.value); const u = grass.uniforms.uPlayer.value; if (mode === 'play') u.copy(player.pos); else if (mode[0] === 'b') u.copy(bab.pos); else u.y = -99;
   if (level === 'low' || isTouch && level === 'medium') { renderer.shadowMap.autoUpdate = false; if (++ganjil & 1) renderer.shadowMap.needsUpdate = true; } camera.updateMatrixWorld(); nihil.ikut(); followSun(sun, camera); if (mode[0] === 'b') bab.D?.kumpul?.(camera, sun); saringAlam(camera, sun); grass.update(camera, 2 * Math.tan(camera.fov * Math.PI / 360) / post.h);
   const g = post.mOut.uniforms.glitch; g.value = Math.max(0, g.value - dt * 1.4); post.mOut.uniforms.sl.value = combat.segar ? player.hitam.sl.e : 0; combat.segar = false;
+  if (player?.kameraMain) { player.kameraMain = false; camera.updateMatrixWorld(); const v = LIHAT.value, q = cineV.copy(player.pos); q.y += 1.15; q.applyMatrix4(camera.matrixWorldInverse); v.set(q.x, q.y, q.z, 1); } else LIHAT.value.w = 0;
   renderer.info.reset(); post.render(scene, camera, SUN_SKY, time.value);
 }
 const NOSUN = new THREE.Vector3(0, 0, 1), WAKE = [[1.2, 'Cahaya ungu itu muncul lagi. Di dekat pohon sana.'], [8.4, 'Golokku jatuh di dalam celah. Kalau mereka datang sekarang, aku tidak punya apa-apa.']];
