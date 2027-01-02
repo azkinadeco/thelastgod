@@ -10,6 +10,7 @@ export const BISING = 'float h1(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7
 const sambung = (g) => /atan\(e\.x,\s*e\.z\)/.test(g) ? 'float sudut; ' + g.replace(/atan\(e\.x,\s*e\.z\)/g, 'sudut').replace('vec3 langit(vec3 e)', 'vec3 langit0(vec3 e)') + ' vec3 langit(vec3 e){ float a=atan(e.x,e.z), j=3.14159265-abs(a); sudut=a; vec3 c=langit0(e); if(j<.35){ sudut=a-sign(a)*6.2831853; c=mix(c,langit0(e),.5*(1.-smoothstep(0.,.35,j))); } return c; }' : g;
 export const ADD = { transparent: true, depthWrite: false, side: D2, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor };
 
+const SATU = new THREE.Matrix4();
 export class Dunia {
   constructor(o) { // akar (grup lokal), gltf, batu [warna, normal], low, tema
     Object.assign(this, o); const T = this.tema, L = T.jalur, xs = L.map((q) => q[0]), zs = L.map((q) => q[1]), J = T.jauh || 78, S = this.SEL = T.sel || 1.2; this.X0 = Math.min(...xs) - J; this.Z0 = Math.min(...zs) - J * .8; this.NX = Math.round((Math.max(...xs) + J - this.X0) / S) + 1; this.NZ = Math.round((Math.max(...zs) + J - this.Z0) / S) + 1; this.akar.updateMatrixWorld(true);
@@ -58,7 +59,7 @@ export class Dunia {
   }
   bayang(k) { const m = this.M[k]; return !m.isMeshBasicMaterial && !m.transparent; }
   buat(n) { const G = new THREE.Group(), a = this.buat1(n); G.add(a); if (this.G[n + 'L']) { const b = this.buat1(n + 'L'); b.visible = false; G.add(b); this.dekat.push({ g: G, n: n + 'L', a: [a], b: [b], r: 14, p: V() }); } return G; }
-  buat1(n) { const g = new THREE.Group(); for (const [k, ge] of this.G[n]) { const m = new THREE.Mesh(ge, this.M[k]); m.castShadow = this.bayang(k); m.receiveShadow = true; m.name = n + '_' + k; g.add(m); } return g; }
+  buat1(n) { const g = new THREE.Group(); for (const [k, ge] of this.G[n]) { const m = new THREE.InstancedMesh(ge, this.M[k], 1); /* satu pun memakai jalur instanced: bahan yang sama tidak berganti program tiap bingkai */ m.setMatrixAt(0, SATU); m.castShadow = this.bayang(k); m.receiveShadow = true; m.name = n + '_' + k; g.add(m); } return g; }
   taruh(n, x, z, { y = 0, r = 0, s = 1, rx = 0, rz = 0, tab = 0 } = {}) { const g = this.buat(n); g.position.set(x, this.tinggi(x, z) + y, z); g.rotation.set(rx, r, rz, 'YXZ'); g.scale.setScalar(s); this.akar.add(g); if (tab) this.tabrak.push([x, z, tab]); return g; }
   ukir(baris, w, h, { warna = '#150f0a', tepi = 'rgba(255,236,205,.45)', nyala = null, huruf = "Georgia, 'Times New Roman', serif" } = {}) { // tulisan ukiran untuk ditempel di papan atau batu: baris = [teks, tinggi huruf 0..1, letak y 0..1]
     const c = document.createElement('canvas'), W = c.width = 1024, H = c.height = Math.round(1024 * h / w), x = c.getContext('2d'); x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round';
