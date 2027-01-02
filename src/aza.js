@@ -1,6 +1,6 @@
 // Azazela, Fallenstar Reaper, dan Ksatria Merah penjaganya: sabit, gerak sekutu, eksekusi musuh sekarat.
 import * as THREE from 'three';
-import { Body, fx, NOISE } from './foes.js';
+import { Body, fx, NOISE, tembusi } from './foes.js';
 import { Azazela } from './azazela.js';
 import { height } from './terrain.js';
 import { time } from './atmosphere.js';
@@ -10,7 +10,7 @@ import { damp, wrap } from './motion.js';
 const V = () => new THREE.Vector3(), rnd = (a, b) => a + Math.random() * (b - a);
 // sabit: batang melengkung halus, bilah bulan sabit bertepi pijar, duri, dan mata merah di sambungannya. Sumbu +Y = arah bilah
 export function buildScythe(U) {
-  const g = new THREE.Group(), dark = fx(new THREE.MeshPhysicalMaterial({ color: 0x17141a, roughness: .38, metalness: .85, clearcoat: .4, envMapIntensity: 1.3 }), U, { key: 'sy' }), red = new THREE.MeshPhysicalMaterial({ color: 0x5a0508, roughness: .08, clearcoat: 1, emissive: 0xff1a10, emissiveIntensity: 1.6 }), add = (geo, m, f) => { const o = new THREE.Mesh(geo, m); f?.(o); o.castShadow = true; g.add(o); return o; };
+  const g = new THREE.Group(), dark = fx(new THREE.MeshPhysicalMaterial({ color: 0x17141a, roughness: .38, metalness: .85, clearcoat: .4, envMapIntensity: 1.3 }), U, { key: 'sy' }), red = tembusi(new THREE.MeshPhysicalMaterial({ color: 0x5a0508, roughness: .08, clearcoat: 1, emissive: 0xff1a10, emissiveIntensity: 1.6 })), add = (geo, m, f) => { const o = new THREE.Mesh(geo, m); f?.(o); o.castShadow = true; g.add(o); return o; };
   const C = new THREE.CatmullRomCurve3([[0, -.95, .05], [0, -.45, -.012], [0, .1, 0], [0, .65, .02], [0, 1.12, -.03]].map((p) => new THREE.Vector3(...p))); add(new THREE.TubeGeometry(C, 40, .0165, 10), dark);
   for (const [y, r] of [[-.93, .028], [-.35, .024], [.42, .024], [.88, .030], [1.02, .034]]) add(new THREE.TorusGeometry(r, .008, 8, 18).rotateX(Math.PI / 2), dark, (o) => o.position.copy(C.getPoint((y + .95) / 2.07)));
   add(new THREE.ConeGeometry(.026, .22, 8).rotateX(Math.PI), dark, (o) => o.position.set(0, -1.05, .06));

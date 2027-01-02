@@ -1,5 +1,6 @@
 // Bab 5 "Menara Perak". Dibuka lewat ?bab=5. Liora tidak bertubuh di sini: namanya hanya disebut, patungnya sudah dibongkar.
 // Babak: tiba -> cermin (dua kesaksian) -> penjaga (malaikat) -> saksi (pengakuan Azazela) -> pilih (maaf / usir / bunuh) -> putus -> ksatria (bos) -> akhiran -> akhir
+import { cadas } from './cadas.js';
 import * as THREE from 'three';
 import { laju } from './tempo.js';
 import { nightTint, god, time } from './atmosphere.js';
@@ -35,7 +36,7 @@ const BISING = 'float h(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*4375
 export class Bab5 extends Babak {
   constructor(G) { // scene, camera, gltf, malaikat, ksatria, sun, grass, shared, petals, post, wind, fx, ui, setPrompt, touch, player, combat, hud, pedang, pedangCahaya
     super(); Object.assign(this, G, { toW, toL, Y0: Y }); const g = this.root = new THREE.Group(), P = this.player, K = this.combat; g.position.set(PUNCAK.x, Y, PUNCAK.z); g.rotation.y = HOME_YAW; this.scene.add(g);
-    const tint = { batu: [.50, .54, .61], perak: [.80, .84, .90], lantai: [.34, .36, .40] }; this.gltf.scene.traverse((m) => { if (!m.isMesh) return; const t = m.material, n = t.name; m.castShadow = n !== 'lantai'; m.receiveShadow = true; t.side = THREE.DoubleSide; t.envMapIntensity = 1; if (tint[n]) t.color.setRGB(...tint[n]); if (n === 'batu') { t.map = null; t.roughness = .62; t.metalness = .12; } if (n === 'perak') { t.metalness = 1; t.roughness = .24; t.envMapIntensity = 1.3; } if (n === 'lantai') { t.metalness = .55; t.roughness = .30; t.envMapIntensity = .9; } for (const k of ['map', 'normalMap']) if (t[k]) t[k].anisotropy = 4; }); g.add(this.gltf.scene);
+    const tint = { batu: [.50, .54, .61], perak: [.80, .84, .90], lantai: [.34, .36, .40] }; this.gltf.scene.traverse((m) => { if (!m.isMesh) return; const t = m.material, n = t.name; m.castShadow = n !== 'lantai'; m.receiveShadow = true; t.side = THREE.DoubleSide; t.envMapIntensity = 1; if (tint[n]) t.color.setRGB(...tint[n]); if (n === 'batu') { t.map = null; t.roughness = .62; t.metalness = .12; } if (n === 'perak') { t.metalness = 1; t.roughness = .24; t.envMapIntensity = 1.3; } if (n === 'lantai') { t.metalness = .55; t.roughness = .30; t.envMapIntensity = .9; } if (!t.userData.cd) { t.userData.cd = 1; if (n === 'lantai') cadas(t, { urat: [-.16, -.145, -.11], s: .62, licin: 1 }); if (n === 'batu') cadas(t, { urat: [0, 0, 0], s: .8, terang: 1.28, tonjol: .03, tepi: [.03, .035, .05] }); } for (const k of ['map', 'normalMap']) if (t[k]) t[k].anisotropy = 4; }); g.add(this.gltf.scene);
     setLantai((x, z) => (x - PUNCAK.x) ** 2 + (z - PUNCAK.z) ** 2 < 380 ? Y : null); this.pil = buatPilar(this.scene, 4);
     // cermin: perak cair yang menyala saat dibaca. Yang ketiga muncul dari lantai
     const kg = new THREE.CircleGeometry(1, 48), rg = new THREE.TorusGeometry(1, .075, 9, 64), pm = new THREE.MeshStandardMaterial({ color: 0xccd6e6, metalness: 1, roughness: .24, envMapIntensity: 1.3, side: THREE.DoubleSide });
